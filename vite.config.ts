@@ -1,3 +1,4 @@
+import paket from './package.json' with { type: 'json' }
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
@@ -6,6 +7,7 @@ const basis = process.env.BASIS ?? '/pixelacker/'
 
 export default defineConfig({
   base: basis,
+  define: { __VERSION__: JSON.stringify(paket.version) },
   plugins: [
     VitePWA({
       // Neue Versionen melden sich und warten, bis man darauf tippt

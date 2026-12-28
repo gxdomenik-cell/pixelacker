@@ -7,6 +7,15 @@ import { dekobild } from '../src/art/dekobild.ts'
 import { KNOPFBILD, knopfsymbol, WARENBILD, warensymbol, type Knopfbild } from '../src/art/symbole.ts'
 import { DEKO, DEKO_IDS } from '../src/data/deko.ts'
 import type { WareId } from '../src/data/waren.ts'
+import { bodenfarben, felsstufe, felswand, getauscht, wassersatz, wiesenfarben } from '../src/art/gelaende.ts'
+import { bodenkacheln, kachelFuer } from '../src/art/bodensatz.ts'
+import { wildwiese } from '../src/art/boden.ts'
+import { gelaende } from '../src/core/land.ts'
+import type { GebietId } from '../src/data/gebiete.ts'
+import type { Jahreszeit } from '../src/data/album.ts'
+import { ORTE_HOCH, ORTE_QUER, uebersichtsbild } from '../src/art/uebersicht.ts'
+import { buehnenbild } from '../src/art/buehne.ts'
+import { brett, holzrahmen, papier } from '../src/art/rahmen.ts'
 import { figurbild } from '../src/art/figur/figurbild.ts'
 import { ANFANGSFIGUR, GESICHT, KOERPERTYPEN, REGLER } from '../src/data/figur.ts'
 import { KLEIDUNG, KLEIDUNG_IDS } from '../src/data/kleidung.ts'
@@ -51,7 +60,23 @@ else if (was === 'beete') { for (const w of ['weizen', 'hafer', 'mais', 'roggen'
   bilder.push(kraehe())
 } else if (was === 'symbole') { for (const w of Object.keys(WARENBILD)) bilder.push(warensymbol(w as WareId)); for (const k of Object.keys(KNOPFBILD)) bilder.push(knopfsymbol(k as Knopfbild)) } else if (was === 'deko') { for (const d of DEKO_IDS) bilder.push(dekobild(d, DEKO[d].gruppe === 'weg' ? 10 : DEKO[d].gruppe === 'zaun' ? 6 : 0, 'sommer').bild) } else if (was === 'album') for (const id of ALBUM_IDS) { const g = ALBUM[id].gruppe; if (g !== 'fell') bilder.push(g === 'wild' ? wildtier(id) : g === 'fisch' ? fisch(id) : insekt(id)) }
 const mann: Aussehen = { ...ANFANGSFIGUR, grundlage: 'mann', typ: 'sportlich', frisur: 'mk1', haarfarbe: 4 }
-if (was === 'figur') {
+if (was.startsWith('uebersicht:')) {
+  const [, b, h, j] = was.split(':')
+  bilder.push(uebersichtsbild(Number(b), Number(h), Number(h) > Number(b) ? ORTE_HOCH : ORTE_QUER, (j ?? 'sommer') as Jahreszeit, 2))
+} else if (was === 'buehne') bilder.push(buehnenbild(), holzrahmen(), brett(), papier())
+else if (was.startsWith('land:')) {
+  const [, g, j] = was.split(':') as [string, GebietId, Jahreszeit]
+  const n = 14
+  const b = new Pixelbild(n * 96, n * 48 + 200)
+  const boden = getauscht(bodenkacheln(2024), bodenfarben(g, j))
+  b.lege(getauscht(wildwiese(5, 1024, 512), wiesenfarben(g, j)), 0, 200); 
+  const { bilder: w, nummer } = wassersatz(g, 32, j)
+  const [ox, oy] = g === 'see' ? [6, 3] : [0, 0]
+  const kachel = (satz: Pixelbild, i: number) => { const k = new Pixelbild(96, 48); for (let y = 0; y < 48; y++) for (let x = 0; x < 96; x++) { const q = ((2 + Math.floor(i / 8) * 52 + y) * satz.breite + 2 + (i % 8) * 100 + x) * 4; k.daten.set(satz.daten.subarray(q, q + 4), (y * 96 + x) * 4) } return k }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const nr = nummer.get((y + oy) * 1000 + x + ox); b.lege(nr === undefined ? kachel(boden, kachelFuer(x + 3, y + 3, 99, 5)) : kachel(w[0]!, nr), (x - y) * 48 + n * 48 - 48, (x + y) * 24 + 200) }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (gelaende(g, x, y) === 'fels') { const f = felswand(felsstufe(x, y), (x * 7 + y * 3) % 5, j); b.lege(f.bild, (x - y) * 48 + n * 48 - f.ax, (x + y) * 24 + 200 - f.ay) }
+  bilder.push(b)
+} else if (was === 'figur') {
   for (let r = 0; r < 8; r++) bilder.push(figurbild(ANFANGSFIGUR, r, 'steht', 0))
   for (let b = 0; b < 8; b++) bilder.push(figurbild(mann, 1, 'geht', b))
   for (let b = 0; b < 4; b++) bilder.push(figurbild(mann, 0, 'winkt', b))

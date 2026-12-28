@@ -17,8 +17,11 @@ export async function beobachteVersion(melde: (wechseln: Wechseln) => void) {
     const neuLaden = () => window.location.reload()
     const biete = (neu: ServiceWorker) => melde(() => {
       wechselt = true
-      neu.addEventListener('statechange', () => { if (neu.state === 'activated') neuLaden() })
+      // Beim ersten Besuch ist die neue Version oft schon aktiv, dann kommt keine Meldung mehr
+      const bereit = () => { if (neu.state === 'activated' || neu.state === 'redundant') neuLaden() }
+      neu.addEventListener('statechange', bereit)
       neu.postMessage({ type: 'SKIP_WAITING' })
+      bereit()
       // Falls der Browser den Wechsel nicht meldet, darf der Knopf trotzdem nicht ins Leere führen
       setTimeout(neuLaden, 5000)
     })

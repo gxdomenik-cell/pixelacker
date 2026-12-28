@@ -87,7 +87,14 @@ test('Auch wer beim ersten Besuch lange bleibt, kann auf eine neue Version wechs
   await page.evaluate(() => navigator.serviceWorker.ready)
   netz.version = 'zwei'
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await page.getByRole('button', { name: 'Neu laden' }).click()
+  const laden = page.getByRole('button', { name: 'Neu laden' })
+  await expect(laden).toBeVisible()
+  // Beim ersten Besuch wartet die neue Version auf niemanden und ist längst aktiv, bevor ein Mensch tippt
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state)).toBe('activated')
+  // Deutlich vor der Notlösung nach fünf Sekunden
+  const neuGeladen = page.waitForEvent('framenavigated', { timeout: 4500 })
+  await laden.click()
+  await neuGeladen
   await expect(page.locator('html')).toHaveAttribute('data-version', 'zwei')
   await page.waitForFunction(() => 'pixelacker' in window)
 })

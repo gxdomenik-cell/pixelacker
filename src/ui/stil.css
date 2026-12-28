@@ -356,3 +356,9 @@ body.tafel-offen .lehrer { display: none; }
   .lehrer > .zeile { grid-column: auto; flex-direction: column; align-items: end; gap: 2px; }
   .lehrer > .zeile > .wachs { flex: none; }
 }
+/* Quer auf dem Handy ist die Rückkehrtafel breit statt hoch */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .rueckkehr { width: min(640px, 100vw - 16px); }
+  .rueckkehr .dialog-tafel { gap: 4px; }
+  .rueckkehr .dialog-inhalt { grid-template-columns: 1fr 1fr; gap: 4px 18px; align-items: start; }
+}

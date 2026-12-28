@@ -363,12 +363,12 @@ export class Oberflaeche implements Ui {
     const inhalt: Kind = [
       el('p', { klasse: 'mitte' }, W.weg(dauer(r.sekunden))),
       r.muenzen >= 1 ? el('p', { klasse: 'zeile weit' }, W.muenzen, el('span', { klasse: 'preis' }, symbol('muenze'), `+${zahl(r.muenzen)}`)) : null,
-      waren.length ? el('div', {}, el('h3', {}, W.waren), el('div', { klasse: 'preise' }, waren.map(([w, n]) => el('span', { klasse: 'preis' }, ware(w, 1, w), `+${zahl(n)}`)))) : null,
       fertig.length || r.gebiete.length ? el('div', {}, el('h3', {}, W.fertig), el('div', { klasse: 'stapel eng' }, r.gebiete.map((g) => el('p', { klasse: 'zeile' }, symbol('karte'), T.uebersicht.offen(GEBIETE[g].name))), fertig.slice(0, 12).map(({ g, stufe }) => el('p', { klasse: 'zeile' }, el('span', { klasse: 'bildplatz winzig' }, haus(g.typ, bauphase(stufe))), T.meldung.fertig(bauplan(g.typ).name, stufe))))) : null,
+      waren.length ? el('div', {}, el('h3', {}, W.waren), el('div', { klasse: 'preise' }, waren.map(([w, n]) => el('span', { klasse: 'preis' }, ware(w, 1, w), `+${zahl(n)}`)))) : null,
       r.vollesLager.length ? el('p', { klasse: 'zeile' }, symbol('lager'), el('strong', {}, `${W.voll}: `), r.vollesLager.map((a) => LAGER[a].name).join(', ')) : null,
       !waren.length && r.muenzen < 1 && !fertig.length ? el('p', { klasse: 'mitte leise' }, W.wenig) : null,
     ]
-    await dialog({ titel: W.titel, inhalt, knoepfe: [{ text: W.knopf, klasse: 'haupt' }], esc: 0 })
+    await dialog({ titel: W.titel, klasse: 'rueckkehr', inhalt, knoepfe: [{ text: W.knopf, klasse: 'haupt' }], esc: 0 })
   }
 
   private async feiere() {

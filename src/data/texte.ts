@@ -42,7 +42,7 @@ export const TEXTE = {
 
   bauen: {
     titel: 'Bauen', gebaeude: 'Gebäude', deko: 'Deko', nichts: 'Hier steht schon alles, was auf dieser Farmhaus-Stufe geht.',
-    ab: (n: number) => `ab Farmhaus-Stufe ${n}`, anzahl: (n: number, von: number) => `${n} von ${von}`, bauzeit: 'Bauzeit', groesse: (b: number, t: number) => `${b} × ${t} Felder`,
+    ab: (n: number) => `ab Farmhaus-Stufe ${n}`, anzahl: (n: number, von: number) => `${n} von ${von}`, bauzeit: 'Bauzeit', groesse: (b: number, t: number) => `${b} × ${t} Felder`,
     imLager: (n: number) => `${n} im Dekolager`, einpacken: 'Deko einpacken', belohnung: 'Besondere Belohnung', dekoladen: (n: number) => `Dekoladen Stufe ${n}`,
     ohneLaden: 'Deko gibt es, sobald im Dorf ein Dekoladen steht. Besondere Stücke bekommst du für Erfolge und Albumfunde.',
     knopf: 'Bauen', stellen: 'Aufstellen', andere: 'Woanders baust du nach einer Reise über den Knopf „Karte“.', farmhaus: 'Farmhaus',
@@ -102,7 +102,7 @@ export const TEXTE = {
   schneider: { titel: 'Schneiderei', text: 'Was du kaufst, gehört dir für immer. Angezogen wird es im Menü „Figur“.', gekauft: 'Gehört dir', kaufen: 'Kaufen', anziehen: 'Anziehen', gebiet: 'Für unterwegs', nochNicht: 'Die Schneiderei ist noch im Bau.' },
 
   uebersicht: {
-    titel: 'Karte', hier: 'Du bist hier', reisen: 'Hinreisen', oeffnen: 'Öffnen', ab: (n: number) => `Ab Farmhaus-Stufe ${n}`, repariert: (d: string) => `Wird repariert, noch ${d}`, reparieren: 'Reparieren', dauert: 'Dauer', voll: 'Volle Lager', fertig: 'Gerade fertig geworden', stoerung: 'Hier ist etwas los', bereit: 'Etwas zum Einsammeln', haendler: 'Der Händler ist da', baut: 'Hier wird gebaut',
+    titel: 'Karte', hier: 'Du bist hier', reisen: 'Hinreisen', oeffnen: 'Öffnen', ab: (n: number) => `Ab Farmhaus-Stufe ${n}`, repariert: (d: string) => `Wird repariert, noch ${d}`, reparieren: 'Reparieren', dauert: 'Dauer', voll: 'Volle Lager', fertig: 'Gerade fertig geworden', stoerung: 'Hier ist etwas los', bereit: 'Etwas zum Einsammeln', haendler: 'Der Händler ist da', baut: 'Hier wird gebaut',
     offen: (name: string) => `${name}: Der Weg ist frei!`,
   },
   rathaus: {

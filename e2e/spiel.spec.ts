@@ -304,3 +304,83 @@ test('Musik beginnt erst nach dem ersten Tippen, wechselt mit dem Ort und lässt
   await page.getByRole('switch', { name: 'Musik' }).click()
   await expect.poll(async () => (await ton()).stueck).toBe(null)
 })
+
+test('Auf der Karte: Figur läuft, Beet wandert, Gießen hilft, Krähen lassen sich verscheuchen', async ({ page }) => {
+  const s = leererStand()
+  s.hindernisse.farm = []
+  Object.assign(s.gebaeude[1]!, { x: 9, y: 16, vorrat: {} })
+  const fehler = await oeffne(page, s)
+  const zeige = async (x: number, y: number) => { await page.evaluate((o) => (window as unknown as Fenster).pixelacker.karte.schaue(o), feldZuWelt(x, y)); await ruhig(page) }
+  const tippe = async (x: number, y: number) => { const p = await feldAufBild(page, x, y); await page.mouse.click(p.x, p.y) }
+  await zeige(10, 17)
+
+  // Freier Boden: Die Figur geht hin
+  await tippe(12.5, 18.5)
+  await expect.poll(() => imSpiel(page, (p) => { const o = p.karte.welt.figurOrt; return Math.hypot(o.x - 12.5, o.y - 18.5) }), { timeout: 15_000 }).toBeLessThan(0.6)
+
+  // Gießen über das Hauptwerkzeug
+  await page.getByRole('button', { name: 'Gießen' }).click()
+  await wische(page, [await feldAufBild(page, 9.4, 17), await feldAufBild(page, 10.6, 17)])
+  await page.locator('.modus-leiste').getByRole('button', { name: 'Fertig' }).click()
+  expect((await stand(page)).gebaeude[1]!.gegossen).toBeGreaterThan(500)
+
+  // Verschieben kostet nichts
+  const vorher = await stand(page)
+  await page.evaluate(() => { const p = (window as unknown as { pixelacker: { spiel: Fenster['pixelacker']['spiel']; oben: { oeffneGebaeude(g: unknown): void } } }).pixelacker; p.oben.oeffneGebaeude(p.spiel.s.gebaeude[1]) })
+  await tafel(page).getByRole('button', { name: 'Verschieben' }).click()
+  await ruhig(page)
+  const von = await feldAufBild(page, 10, 17)
+  const nach = await feldAufBild(page, 12, 17)
+  await wische(page, [von, nach])
+  await page.getByRole('button', { name: 'Hierhin' }).click()
+  const danach = await stand(page)
+  expect([danach.gebaeude[1]!.x, danach.gebaeude[1]!.y]).toEqual([11, 16])
+  expect(danach.muenzen).toBeGreaterThanOrEqual(vorher.muenzen)
+
+  // Krähen auf dem Feld
+  await imSpiel(page, (p) => { p.spiel.s.stoerung = { art: 'kraehen', gebaeude: p.spiel.s.gebaeude[1]!.id, rest: 90 }; p.spiel.geaendert() })
+  await page.waitForTimeout(700)
+  await zeige(12, 17)
+  await tippe(11.5, 16.5)
+  await expect.poll(async () => (await stand(page)).stoerung).toBe(null)
+  expect(fehler).toEqual([])
+})
+
+test('Energie sparen bremst auf 20 Bilder und lässt weniger Leute laufen', async ({ page }) => {
+  await oeffne(page, musterstand(10))
+  await haupt(page, 'mehr').click()
+  await tafel(page).getByRole('button', { name: 'Einstellungen' }).click()
+  await page.getByRole('switch', { name: 'Energie sparen' }).click()
+  expect(await imSpiel(page, (p) => p.karte.game.loop.fpsLimit)).toBe(20)
+  await tafel(page).getByRole('button', { name: 'Schließen' }).click()
+  await imSpiel(page, (p) => p.spiel.reiseNach('dorf'))
+  await bereit(page)
+  await page.waitForTimeout(1500)
+  expect(await imSpiel(page, (p) => p.karte.welt.sichtbareLeute)).toBeLessThanOrEqual(50)
+})
+
+test('Beim Friseur kostet ein neuer Kopf 500 Münzen, nur gucken kostet nichts', async ({ page }) => {
+  const s = leererStand()
+  s.muenzen = 2000
+  s.gebaeude[0]!.stufe = 6
+  s.offen.dorf = true
+  s.gebaeude.push({ ...neuesGebaeude(60, 'friseur', 'dorf', 5, 5), stufe: 1 })
+  await oeffne(page, s)
+  const editor = page.locator('dialog')
+  const auf = () => page.evaluate(() => (window as unknown as { pixelacker: { oben: { oeffneFigur(a: string): void } } }).pixelacker.oben.oeffneFigur('friseur'))
+  await auf()
+  await editor.getByRole('radio', { name: 'Bienenkorb' }).click()
+  await expect(editor.getByRole('button', { name: /^Fertig/ })).toContainText('500')
+  // Ein neuer Kopf geht nicht aus Versehen verloren
+  await editor.getByRole('button', { name: 'Schließen' }).click()
+  await page.getByRole('button', { name: 'Verwerfen' }).click()
+  await expect(editor).toHaveCount(0)
+  expect(await stand(page)).toMatchObject({ muenzen: 2000, figur: { frisur: s.figur.frisur } })
+  await auf()
+  await editor.getByRole('radio', { name: 'Bienenkorb' }).click()
+  await editor.getByRole('button', { name: /^Fertig/ }).click()
+  await expect(editor).toHaveCount(0)
+  const danach = await stand(page)
+  expect(danach.muenzen).toBe(1500)
+  expect(danach.figur.frisur).not.toBe(s.figur.frisur)
+})

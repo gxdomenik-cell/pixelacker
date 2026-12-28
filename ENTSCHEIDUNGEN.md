@@ -42,6 +42,7 @@ Geändert, damit alle fünf Bedingungen aus Abschnitt 13 in der Simulation mit d
 - **Tafeln stehen hochkant über dem Hauptmenü**, damit man jederzeit wechseln kann. Noch einmal auf denselben Knopf tippen schließt die Tafel.
 - **Große Schrift, Ton und Energiesparen gehören zum Gerät**, nicht zum Spielstand. Wer den Stand vom Handy auf den PC holt, behält dort seine Einstellungen.
 - **Wer ein Minispiel abbricht**, bekommt, was bis dahin erreicht ist. Wer noch nichts getroffen hat, verbraucht auch keine Belohnung.
+- **Reife Beete und Ställe gehen Haustieren vor.** Wer dort tippt, erntet, auch wenn die Katze davor sitzt. In der Einführung gilt das für alles, worauf der Pfeil zeigen kann.
 - **Ist das Spiel zweimal offen**, übernimmt das neue Fenster und das alte ruht. Sonst würden sich beide überschreiben.
 - **Der Verkaufsregler steht zu Beginn auf allem**, was da ist.
 
@@ -49,3 +50,9 @@ Geändert, damit alle fünf Bedingungen aus Abschnitt 13 in der Simulation mit d
 
 - **Das Wetter ergibt sich aus der Uhrzeit** und wird nicht gespeichert.
 - **Wer nur kurz weg war** (unter einer Minute), sieht keine Tafel „Willkommen zurück“.
+
+### Geprüft und nicht geprüft
+
+- **200 Bewohner bei Nacht und Regen** brauchen 2,4 ms Rechenzeit je Bild, mit vierfach gebremstem Prozessor etwa 11 ms. Für 30 Bilder je Sekunde sind 33 ms erlaubt. Gemessen wurde ohne echte Grafikkarte, die Zeichenleistung eines Handys ist damit nicht belegt.
+- **Safari und echte iPhones** ließen sich nicht prüfen, die Tests laufen in Chromium.
+- **Der Klang der Musik** ist vermessen (Lautstärke, Nahtstellen), aber nicht angehört.

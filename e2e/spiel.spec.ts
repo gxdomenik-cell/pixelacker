@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { feldZuWelt } from '../src/core/raster.ts'
 import { neuesGebaeude } from '../src/core/stand.ts'
+import { tierart } from '../src/core/ereignisse.ts'
 import { bauplan } from '../src/data/gebaeude.ts'
 import { musterstand } from '../tools/muster.ts'
 import { ansicht, bereit, feldAufBild, leererStand, oeffne, ruhig, stand, type Fenster } from './hilfen.ts'
@@ -430,4 +431,55 @@ test('Ein Minispiel läuft an, auch wenn die Uhr des ersten Bildes ein wenig nac
   const vorher = await foto()
   await expect.poll(foto).not.toBe(vorher)
   expect(fehler).toEqual([])
+})
+
+test('Ausreißer einfangen, beim Händler im Dorf kaufen', async ({ page }) => {
+  const s = musterstand(10)
+  s.naechsterFund = s.naechsteStoerung = s.naechsterHaendler = 99_999
+  s.fund = s.haendler = null
+  const stall = s.gebaeude.find((g) => g.gebiet === 'farm' && tierart(g))!
+  s.stoerung = { art: 'ausreisser', gebaeude: stall.id, rest: 90 }
+  s.muenzen = 900_000
+  const fehler = await oeffne(page, s)
+  const zu = async (was: 'stoerungsort' | 'haendlerort') => {
+    await expect.poll(() => page.evaluate((w) => (window as unknown as Fenster).pixelacker.karte.welt[w] !== null, was)).toBe(true)
+    // Das Tier läuft umher, darum Karte und Tipp dicht hintereinander
+    const ort = () => page.evaluate((w) => { const { x, y } = (window as unknown as Fenster).pixelacker.karte.welt[w]!; return { x, y } }, was)
+    const ziel = await ort()
+    await page.evaluate((o) => (window as unknown as Fenster).pixelacker.karte.schaue(o), feldZuWelt(ziel.x, ziel.y))
+    await ruhig(page)
+    const o = await ort()
+    const p = await feldAufBild(page, o.x, o.y)
+    await page.mouse.click(p.x, p.y - 8)
+  }
+  await zu('stoerungsort')
+  await expect.poll(async () => (await stand(page)).stoerung).toBe(null)
+  expect((await stand(page)).zaehler.ausreisser).toBeGreaterThan(0)
+
+  await imSpiel(page, (p) => { p.spiel.s.naechsterHaendler = 0; p.spiel.reiseNach('dorf') })
+  await bereit(page)
+  await expect.poll(async () => (await stand(page)).haendler?.angebote.length ?? 0).toBeGreaterThan(0)
+  await zu('haendlerort')
+  await expect(tafel(page)).toContainText('Händler')
+  const angebot = tafel(page).locator('.knopf:not(.rund):not([aria-disabled="true"])').first()
+  const vorher = (await stand(page)).haendler!.angebote.filter((a) => a.weg).length
+  await angebot.click()
+  await expect.poll(async () => (await stand(page)).haendler?.angebote.filter((a) => a.weg).length ?? 99).toBeGreaterThan(vorher)
+  expect(fehler).toEqual([])
+})
+
+test('Nach sieben Tagen erinnert das Spiel einmal an die Sicherung', async ({ page }) => {
+  const s = leererStand()
+  s.letzteSicherung = Date.now() - 8 * 86_400_000
+  await oeffne(page, s)
+  const frage = page.locator('dialog')
+  await expect(frage).toBeVisible()
+  await frage.getByRole('button', { name: 'Später' }).click()
+  await expect(frage).toHaveCount(0)
+  await page.waitForTimeout(1500)
+  await expect(frage).toHaveCount(0)
+  // Morgen wieder, nicht erst in einer Woche
+  const seit = (Date.now() - (await stand(page)).letzteSicherung) / 86_400_000
+  expect(seit).toBeGreaterThan(5.9)
+  expect(seit).toBeLessThan(6.1)
 })

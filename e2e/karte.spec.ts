@@ -26,10 +26,16 @@ test('Alle sichtbaren Felder des eigenen Landes sind gezeichnet, dahinter beginn
   const innen = await orte(reihe.flatMap((x) => reihe.map((y) => [x + 0.5, y + 0.5] as const)).filter(([x, y]) => x < 5 || y < 5 || x > 17 || y > 17))
   // Zwei Felder jenseits der Grenze ist nirgends mehr heller Boden
   const aussen = await orte([[-2, 12], [12, -2], [n + 2, 12], [12, n + 2]])
-  const farben = await farbenBei(page, [...innen, ...aussen])
   expect(innen.length).toBeGreaterThan(3)
-  innen.forEach((p, i) => expect(EIGEN, `Feld ${p.feld}`).toContain(farben[i]))
-  aussen.forEach((p, i) => expect(EIGEN, `Rand ${p.feld}`).not.toContain(farben[innen.length + i]))
+  // Katze, Hund und Schmetterlinge laufen umher. Jede Stelle muss darum nur einmal frei zu sehen sein.
+  let offen = innen
+  await expect.poll(async () => {
+    const farben = await farbenBei(page, offen)
+    offen = offen.filter((_, i) => !EIGEN.includes(farben[i]!))
+    return offen.map((p) => p.feld)
+  }, { intervals: [700], timeout: 20_000 }).toEqual([])
+  const draussen = await farbenBei(page, aussen)
+  aussen.forEach((p, i) => expect(EIGEN, `Rand ${p.feld}`).not.toContain(draussen[i]))
   expect(fehler).toEqual([])
 })
 

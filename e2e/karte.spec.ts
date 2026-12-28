@@ -2,22 +2,28 @@ import { expect, test, type Page } from '@playwright/test'
 import { weltZuFeld } from '../src/core/raster.ts'
 import { FARBEN } from '../src/data/farben.ts'
 import { GEBIETE } from '../src/data/gebiete.ts'
-import { ansicht, farbenBei, feldAufBild, oeffne, ruhig } from './hilfen.ts'
+import { ansicht, farbenBei, feldAufBild, leererStand, oeffne, ruhig } from './hilfen.ts'
 
 const EIGEN: string[] = [FARBEN.gras, FARBEN.grasMittel]
 
 test('Alle sichtbaren Felder des eigenen Landes sind gezeichnet, dahinter beginnt die Wildwiese', async ({ page }) => {
-  const fehler = await oeffne(page)
+  const s = leererStand()
+  s.hindernisse.farm = []
+  s.gebaeude = s.gebaeude.slice(0, 1)
+  const fehler = await oeffne(page, s)
   await page.getByRole('button', { name: 'Weiter weg' }).click()
   await ruhig(page)
   const n = GEBIETE.farm.rasterStart
   const { width, height } = page.viewportSize()!
   const orte = async (felder: (readonly [number, number])[]) => {
     const alle = await Promise.all(felder.map(async ([x, y]) => ({ feld: `${x}/${y}`, ...(await feldAufBild(page, x, y)) })))
-    return alle.filter((p) => p.x > 10 && p.y > 10 && p.x < width - 80 && p.y < height - 10)
+    // Nur Stellen, an denen kein Knopf liegt
+    return page.evaluate(([punkte, w, h]) => punkte.filter((p) => p.x > 10 && p.y > 10 && p.x < w - 10 && p.y < h - 10 && document.elementFromPoint(p.x, p.y)?.tagName === 'CANVAS'), [alle, width, height] as const)
   }
-  const reihe = [0, 4, 9, 14, 19, n - 1]
-  const innen = await orte(reihe.flatMap((x) => reihe.map((y) => [x + 0.5, y + 0.5] as const)))
+  // Am Rand ragen Bäume aus der Wildwiese herein
+  const reihe = [2, 4, 9, 14, 19, n - 3]
+  // Rund ums Farmhaus stehen Haus, Figur und Tiere
+  const innen = await orte(reihe.flatMap((x) => reihe.map((y) => [x + 0.5, y + 0.5] as const)).filter(([x, y]) => x < 5 || y < 5 || x > 17 || y > 17))
   // Zwei Felder jenseits der Grenze ist nirgends mehr heller Boden
   const aussen = await orte([[-2, 12], [12, -2], [n + 2, 12], [12, n + 2]])
   const farben = await farbenBei(page, [...innen, ...aussen])

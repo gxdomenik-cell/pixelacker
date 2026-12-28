@@ -1,6 +1,6 @@
 import type Phaser from 'phaser'
 import { raeume, raeumeDeko, type Ergebnis } from '../core/aktionen.ts'
-import type { Meldung, Rueckkehr } from '../core/ablauf.ts'
+import type { Meldung } from '../core/ablauf.ts'
 import { istVollendet, type Lohn, type Stoerungslohn } from '../core/belohnung.ts'
 import { bauphase } from '../core/formeln.ts'
 import { lage, type Lage } from '../core/produktion.ts'
@@ -113,7 +113,7 @@ export class Oberflaeche implements Ui {
     spiel.an('einstellungen', () => this.wendeAn())
     spiel.an('stand', () => { this.beendeModus(); this.schilder.leere(); this.zieheZu(T.laedt); this.karte.neu(true); this.frisch() })
     spiel.an('ort', () => { this.schilder.leere(); this.zieheZu(T.unterwegs); this.karte.neu() })
-    spiel.an('zurueck', (r) => void this.willkommen(r))
+    spiel.an('zurueck', () => void this.willkommen())
     spiel.an('speicherfehler', () => this.melde(T.meldung.speicherfehler, symbol('kreuz')))
     spiel.an('gesperrt', () => void this.zeigeGesperrt())
 
@@ -138,6 +138,7 @@ export class Oberflaeche implements Ui {
       this.karte.welt.gleicheAb()
       await this.spiel.speichere()
     }
+    await this.willkommen()
     this.frisch()
   }
   private wennBereit() { return this.bereit ? Promise.resolve() : new Promise<void>((f) => { this.angekommen.push(f) }) }
@@ -248,7 +249,7 @@ export class Oberflaeche implements Ui {
     const M = T.modus
     const name = was.art === 'bauen' ? bauplan(was.typ).name : was.art === 'verschieben' ? bauplan(was.g.typ).name : DEKO[was.art === 'deko' ? was.deko : was.d.art].name
     const passt = () => this.karte.welt.setzen?.passt ?? false
-    this.modusleiste(M.setzen(name), [
+    this.modusleiste(M.setzen(name), () => [
       bereich(() => (passt() ? 1 : 0), () => el('span', { klasse: `passt ${passt() ? '' : 'nein'}` }, symbol(passt() ? 'haken' : 'kreuz'), passt() ? M.passt : M.passtNicht), 'passtfeld'),
       knopf(was.art === 'deko' ? T.fertig : T.abbrechen, () => this.beendeModus()),
       knopf(was.art === 'bauen' ? M.hierBauen : was.art === 'deko' ? M.aufstellen : M.hierhin, () => {
@@ -266,13 +267,14 @@ export class Oberflaeche implements Ui {
     this.beendeModus()
     if (!was) return
     this.karte.welt.wischen = was
-    this.modusleiste(T.modus[was], [knopf(T.fertig, () => this.beendeModus(), { klasse: 'haupt' })])
+    this.modusleiste(T.modus[was], () => [knopf(T.fertig, () => this.beendeModus(), { klasse: 'haupt' })])
   }
 
-  private modusleiste(text: string, knoepfe: Kind) {
+  /** Die Knöpfe entstehen erst hier drin, damit sie beim Auffrischen mit dabei sind. */
+  private modusleiste(text: string, knoepfe: () => Kind) {
     this.modusfrisch = []
     document.body.classList.add('modus')
-    this.heim.append(mitSammler(this.modusfrisch, () => el('div', { klasse: 'modus-leiste', merkmale: { role: 'group', 'aria-label': text } }, el('p', {}, text), el('div', { klasse: 'zeile' }, knoepfe))))
+    this.heim.append(mitSammler(this.modusfrisch, () => el('div', { klasse: 'modus-leiste', merkmale: { role: 'group', 'aria-label': text } }, el('p', {}, text), el('div', { klasse: 'zeile' }, knoepfe()))))
     this.heim.querySelector<HTMLElement>('.modus-leiste .haupt')?.focus({ preventScroll: true })
   }
 
@@ -348,7 +350,10 @@ export class Oberflaeche implements Ui {
     this.karte.welt?.gleicheAb()
   }
 
-  private async willkommen(r: Rueckkehr) {
+  private async willkommen() {
+    const r = this.spiel.rueckkehr
+    this.spiel.rueckkehr = null
+    if (!r) return
     await this.wennBereit()
     const W = T.rueckkehr
     for (const g of r.gebiete) this.frischFertig.add(g)

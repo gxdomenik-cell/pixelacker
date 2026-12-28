@@ -17,6 +17,8 @@ export function musterstand(farmhaus: number, jetzt = Date.now()): Spielstand {
   s.gebaeude[0]!.stufe = farmhaus
   s.muenzen = 25_000 * farmhaus
   s.tutorial = 99
+  s.gesehen = [...GEBIET_IDS]
+  s.namen = { figur: 'Ada', farm: 'Musterhof', dorf: 'Musterdorf' }
   s.tagesziele = { ...s.tagesziele }
   for (const g of GEBIET_IDS) {
     if (GEBIETE[g].abFarmhaus > farmhaus) continue

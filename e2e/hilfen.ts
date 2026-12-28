@@ -1,21 +1,61 @@
 import { expect, type Page } from '@playwright/test'
 import { feldZuWelt } from '../src/core/raster.ts'
+import { neuerStand, type Spielstand } from '../src/core/stand.ts'
+import type { Karte } from '../src/scenes/karte.ts'
+import type { Spiel } from '../src/spiel.ts'
 
 export interface Ansicht { x: number; y: number; zoom: number; stufe: number; stufen: number }
 
-export const ansicht = (page: Page) => page.evaluate(() => (window as unknown as { pixelacker: { ansicht(): Ansicht } }).pixelacker.ansicht())
+export interface Fenster { pixelacker: { spiel: Spiel; karte: Karte; ansicht(): Ansicht } }
 
-export async function oeffne(page: Page) {
+export const ansicht = (page: Page) => page.evaluate(() => (window as unknown as Fenster).pixelacker.ansicht())
+
+/** Ein frischer Spielstand ohne Einführung. Nichts ist reif, damit Wischen die Karte bewegt. */
+export function leererStand(): Spielstand {
+  const s = neuerStand(4242, Date.now())
+  s.tutorial = 99
+  s.namen = { figur: 'Ada', farm: 'Musterhof', dorf: 'Musterdorf' }
+  for (const g of s.gebaeude) g.vorrat = {}
+  return s
+}
+
+/** Legt den Stand in die Datenbank, bevor das Spiel sie öffnet. Beim Neuladen bleibt, was das Spiel selbst gespeichert hat. */
+export async function lege(page: Page, stand: Spielstand | null, einstellungen: Record<string, boolean> = {}) {
+  await page.addInitScript(([text, e]) => {
+    if (sessionStorage.getItem('gelegt')) return
+    sessionStorage.setItem('gelegt', '1')
+    if (e) localStorage.setItem('pixelacker-einstellungen', e)
+    if (!text) return
+    const r = indexedDB.open('pixelacker', 1)
+    r.onupgradeneeded = () => r.result.createObjectStore('staende')
+    r.onsuccess = () => { r.result.transaction('staende', 'readwrite').objectStore('staende').put(text, 'aktuell'); r.result.close() }
+  }, [stand ? JSON.stringify(stand) : '', stand ? JSON.stringify({ gefragt: true, ...einstellungen }) : ''] as const)
+}
+
+/** Mittags im Sommer bei gutem Wetter, damit Farben und Figuren in jedem Lauf gleich sind. */
+export async function bereit(page: Page) {
+  await page.waitForFunction(() => 'pixelacker' in window)
+  await page.evaluate(() => {
+    const p = (window as unknown as Fenster).pixelacker
+    p.spiel.vorgabe = { stunde: 12, jahreszeit: 'sommer' }
+    const f = () => { if (p.karte.himmel) p.karte.himmel.vorgabe = 0 }
+    f()
+    p.karte.game.events.on('erstellt', f)
+  })
+  await page.waitForFunction(() => { const p = (window as unknown as Fenster).pixelacker; return p.ansicht().stufen > 0 && p.karte.welt?.fertigGezeichnet && document.querySelector('.vorhang.weg') !== null })
+}
+
+export async function oeffne(page: Page, stand: Spielstand | null = leererStand(), einstellungen: Record<string, boolean> = {}) {
   const fehler: string[] = []
   page.on('pageerror', (e) => fehler.push(e.message))
+  await lege(page, stand, einstellungen)
   await page.goto('')
-  await page.waitForFunction(() => {
-    const p = (window as unknown as { pixelacker?: { ansicht(): Ansicht } }).pixelacker
-    return p !== undefined && p.ansicht().stufen > 0
-  })
+  await bereit(page)
   await ruhig(page)
   return fehler
 }
+
+export const stand = (page: Page) => page.evaluate(() => JSON.stringify((window as unknown as Fenster).pixelacker.spiel.s)).then((t) => JSON.parse(t) as Spielstand)
 
 /** Wartet, bis sich die Karte nicht mehr bewegt. */
 export async function ruhig(page: Page) {

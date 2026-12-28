@@ -5,7 +5,7 @@ const TOUCH = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
 
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: 'karte.spec.ts',
+  testMatch: ['karte.spec.ts', 'spiel.spec.ts'],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',

@@ -44,6 +44,8 @@ export class Spiel {
   private gespeichert = 0
   private bald: ReturnType<typeof setTimeout> | null = null
   private angehalten = false
+  /** Was während der Abwesenheit passiert ist, bis es jemand gezeigt hat. Beim Laden gibt es noch keine Menüs, die zuhören. */
+  rueckkehr: Rueckkehr | null = null
 
   constructor() { this.s = neuerStand((Math.random() * 2 ** 31) | 0, Date.now()) }
 
@@ -80,7 +82,9 @@ export class Spiel {
 
   private holeNach() {
     const r = kehreZurueck(this.s, Date.now())
-    if (r.sekunden >= TAFEL_AB) this.melde('zurueck', r)
+    if (r.sekunden < TAFEL_AB) return
+    this.rueckkehr = r
+    this.melde('zurueck', r)
   }
 
   /** Ein Rechenschritt. Wird mehrmals je Sekunde aufgerufen. */

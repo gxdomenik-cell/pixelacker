@@ -92,7 +92,9 @@ export class Lehrer {
       this.gezeigt = n
       const p = SCHRITTE[n - 1]?.ort?.(this.ui)
       const b = p && this.ui.karte.zuBild(p)
-      if (p && b && (b.x < 60 || b.x > innerWidth - 110 || b.y < 250 || b.y > innerHeight - 200)) this.ui.karte.schaue(p, innerWidth < innerHeight ? -50 : 0)
+      const hoch = innerWidth < innerHeight
+      const frei = hoch ? { links: 60, rechts: 110, oben: 250, unten: 200 } : { links: 130, rechts: 160, oben: 90, unten: 190 }
+      if (p && b && (b.x < frei.links || b.x > innerWidth - frei.rechts || b.y < frei.oben || b.y > innerHeight - frei.unten)) this.ui.karte.schaue(p, hoch ? -50 : 40)
     }
   }
 

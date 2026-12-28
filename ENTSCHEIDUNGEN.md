@@ -12,4 +12,40 @@ Was der Bauplan (`CLAUDE.md`) offen lässt und wie es gelöst ist. Neueste Etapp
 - **Plus- und Minus-Knöpfe, Pfeiltasten** zusätzlich zu Fingern und Mausrad, für alle, die nicht mit zwei Fingern zoomen können oder wollen.
 - **Das Raster ist als Schachbrett aus zwei Grüntönen sichtbar**, ohne Linien. Außen liegt dunklere Wildwiese.
 - **Kein fertiger Baustein für neue Versionen:** Die Hilfe aus `vite-plugin-pwa` meldete im Test keine neue Version, und laut Quelltext lädt sie nach einem langen ersten Besuch trotz Tippen nicht neu. `src/version.ts` übernimmt das selbst.
-- **Schriften und Holztafeln** kommen erst mit der Stilprobe in Etappe 2, weil sie dort freigegeben werden.
+
+## Etappen 2 bis 10
+
+Die Auftraggeberin wollte den Rest ohne weitere Zwischenfreigaben. Stilprobe und Rückmeldungen je Etappe sind deshalb entfallen, alles lässt sich nachträglich ändern.
+
+### Zahlen
+
+Geändert, damit alle fünf Bedingungen aus Abschnitt 13 in der Simulation mit den echten Regeln gelten:
+
+- **Bauzeit** wächst je Stufe mit 1,6 statt 1,7 und endet bei 1,5 statt 4 Stunden.
+- **Holz** wächst langsamer (1,45, ab Stufe 12 dann 1,52), und das Farmhaus kostet doppelt statt dreifach Holz. Sonst stand der Bau um Stufe 4 lange still.
+- **Das Farmhaus kostet Stein erst ab Stufe 12.** Stein kommt aus den Bergen, und die öffnen erst mit Farmhaus 11.
+- **Ein kleiner Teil jedes Lagers bleibt für jede Ware frei**, die gerade entsteht. So verstopft keine Ware das ganze Lager.
+- **Waren verkaufen sich erst mit einem Marktstand von allein.** Vorher verkauft man von Hand, das ist auch Teil der Einführung.
+- **Holzhacken bringt zur Hälfte Holz und zur Hälfte Münzen**, zusammen so viel wert wie die anderen Minispiele.
+- **Drei Hindernisse gleichzeitig** lassen sich wegräumen, ohne einen Bauhelfer zu belegen.
+- **Bewohner ohne Arbeitsplatz** verdienen mit Gelegenheitsarbeit ein wenig, damit niemand ganz ohne Kaufkraft ist.
+
+### Aussehen
+
+- **48 Farben gelten für die Spielwelt.** Haut, Haare, Augen und Stoffe der Figuren haben eigene Töne, weil der Bauplan dafür allein 128 verlangt.
+- **Figuren sind Maßkörper**, die aus jeder Richtung neu gezeichnet werden. Der Kopf ist etwas größer als in echt, damit Gesicht und Frisur erkennbar bleiben.
+- **Bewohner im Dorf** laufen in zwei gezeichneten Richtungen, die anderen beiden sind gespiegelt.
+- **Pixelschrift nur für Überschriften**, Nunito für alles andere.
+
+### Bedienung
+
+- **Tafeln stehen hochkant über dem Hauptmenü**, damit man jederzeit wechseln kann. Noch einmal auf denselben Knopf tippen schließt die Tafel.
+- **Große Schrift, Ton und Energiesparen gehören zum Gerät**, nicht zum Spielstand. Wer den Stand vom Handy auf den PC holt, behält dort seine Einstellungen.
+- **Wer ein Minispiel abbricht**, bekommt, was bis dahin erreicht ist. Wer noch nichts getroffen hat, verbraucht auch keine Belohnung.
+- **Ist das Spiel zweimal offen**, übernimmt das neue Fenster und das alte ruht. Sonst würden sich beide überschreiben.
+- **Der Verkaufsregler steht zu Beginn auf allem**, was da ist.
+
+### Welt
+
+- **Das Wetter ergibt sich aus der Uhrzeit** und wird nicht gespeichert.
+- **Wer nur kurz weg war** (unter einer Minute), sieht keine Tafel „Willkommen zurück“.

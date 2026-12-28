@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises'
 import type { AddressInfo } from 'node:net'
 import { extname, join } from 'node:path'
 import { expect, test as grund } from '@playwright/test'
+import { leererStand, lege } from './hilfen.ts'
 
-const ARTEN: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
+const ARTEN: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.webmanifest': 'application/manifest+json' }
 
 /** Ein kleiner Server für den fertigen Bau, der eine neuere Version ausliefern und ganz verschwinden kann. */
 class Netz {
@@ -33,7 +34,8 @@ class Netz {
   }
 }
 
-const test = grund.extend<{ netz: Netz }>({
+const test = grund.extend<{ netz: Netz; gelegt: void }>({
+  gelegt: [async ({ page }, use) => { await lege(page, leererStand()); await use() }, { auto: true }],
   netz: async ({}, use) => {
     const netz = new Netz()
     await netz.an()
@@ -56,7 +58,7 @@ test('Eine neue Version meldet sich und lädt erst nach dem Tippen', async ({ pa
   const seite = page.locator('html')
   await page.goto(netz.adresse)
   await page.evaluate(() => navigator.serviceWorker.ready)
-  const hinweis = page.getByRole('status')
+  const hinweis = page.locator('.hinweis')
   await expect(hinweis).toHaveCount(0)
 
   netz.version = 'zwei'

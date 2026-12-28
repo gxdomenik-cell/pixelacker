@@ -73,6 +73,8 @@ test('Eine neue Version meldet sich und lädt erst nach dem Tippen', async ({ pa
   const r = (await hinweis.boundingBox())!
   expect(r.x).toBeGreaterThanOrEqual(0)
   expect(r.x + r.width).toBeLessThanOrEqual(360)
+  const hoehen = await Promise.all((await hinweis.getByRole('button').all()).map(async (k) => (await k.boundingBox())!.y))
+  expect(new Set(hoehen).size, 'Knöpfe stehen nebeneinander').toBe(1)
   await page.screenshot({ path: test.info().outputPath('hinweis.png') })
 
   await hinweis.getByRole('button', { name: 'Neu laden' }).click()

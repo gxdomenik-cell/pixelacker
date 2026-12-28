@@ -265,7 +265,8 @@ export function spieleMinispiel(ui: Ui, art: MinispielId) {
   }
   const los = () => { if (runde!.leistung > 0 || runde!.fertig) neueRunde(); unten.replaceChildren(); ruftext.textContent = ''; laeuft = true; alt = performance.now(); flaeche.focus({ preventScroll: true }); raf = requestAnimationFrame(bild) }
   const bild = (t: number) => {
-    const dt = Math.min(0.05, (t - alt) / 1000)
+    // Die Zeit des ersten Bildes kann knapp vor dem Tippen auf „Los!“ liegen
+    const dt = Math.max(0, Math.min(0.05, (t - alt) / 1000))
     alt = t
     zeit += dt
     runde!.laufe(dt)

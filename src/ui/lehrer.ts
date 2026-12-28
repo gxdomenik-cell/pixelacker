@@ -1,7 +1,7 @@
 import { feldZuWelt, type Punkt } from '../core/raster.ts'
 import { istReif } from '../core/produktion.ts'
 import { farmhausStufe } from '../core/land.ts'
-import type { Hindernis, Spielstand } from '../core/stand.ts'
+import { EINFUEHRUNG_FERTIG, type Hindernis, type Spielstand } from '../core/stand.ts'
 import type { GebietId } from '../data/gebiete.ts'
 import { HINDERNISSE } from '../data/gebiete.ts'
 import { TEXTE as T } from '../data/texte.ts'
@@ -9,8 +9,6 @@ import { portraet, symbol } from './bild.ts'
 import { el, knopf } from './dom.ts'
 import type { Ui } from './ui.ts'
 
-/** Fertig oder übersprungen */
-export const FERTIG = 99
 type Schritt = { text: string; geschafft: (s: Spielstand) => boolean; ort?: (ui: Ui) => Punkt | null; knopf?: (ui: Ui) => string | null }
 
 let gewaehlt: Hindernis | null = null
@@ -60,7 +58,7 @@ export class Lehrer {
 
   private weiter() {
     if (this.nochmal) this.nochmal = this.nochmal > SCHRITTE.length ? 0 : this.nochmal + 1
-    else this.ui.s.tutorial = this.ui.s.tutorial > SCHRITTE.length ? FERTIG : this.ui.s.tutorial + 1
+    else this.ui.s.tutorial = this.ui.s.tutorial > SCHRITTE.length ? EINFUEHRUNG_FERTIG : this.ui.s.tutorial + 1
     this.ui.spiel.geaendert()
     this.frisch()
   }
@@ -79,7 +77,7 @@ export class Lehrer {
       this.heim.querySelector('.lehrer')?.remove()
       this.auffrischer = []
       if (!seiten) this.blatt = 0
-      if (lernt) this.zeige(n > SCHRITTE.length ? L.fertig : n === 1 ? `${T.tutorial.start(s.namen.figur)} ${L.raeumen}` : SCHRITTE[n - 1]!.text, n > SCHRITTE.length ? T.tutorial.verstanden : this.nochmal ? T.weiterKnopf : null, () => this.weiter(), n <= SCHRITTE.length ? () => { if (this.nochmal) this.nochmal = 0; else s.tutorial = FERTIG; this.ui.spiel.geaendert(); this.frisch() } : null, n > SCHRITTE.length ? '' : `${n}/${SCHRITTE.length}`)
+      if (lernt) this.zeige(n > SCHRITTE.length ? L.fertig : n === 1 ? `${T.tutorial.start(s.namen.figur)} ${L.raeumen}` : SCHRITTE[n - 1]!.text, n > SCHRITTE.length ? T.tutorial.verstanden : this.nochmal ? T.weiterKnopf : null, () => this.weiter(), n <= SCHRITTE.length ? () => { if (this.nochmal) this.nochmal = 0; else s.tutorial = EINFUEHRUNG_FERTIG; this.ui.spiel.geaendert(); this.frisch() } : null, n > SCHRITTE.length ? '' : `${n}/${SCHRITTE.length}`)
       else if (seiten) {
         const letzte = this.blatt >= seiten.length - 1
         const zu = () => { s.gesehen.push(ort); this.blatt = 0; this.ui.spiel.geaendert(); this.frisch() }

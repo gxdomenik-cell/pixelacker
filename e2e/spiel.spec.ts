@@ -384,3 +384,47 @@ test('Beim Friseur kostet ein neuer Kopf 500 Münzen, nur gucken kostet nichts',
   expect(danach.muenzen).toBe(1500)
   expect(danach.figur.frisur).not.toBe(s.figur.frisur)
 })
+
+/** Setzt Hund und Katze auf ein Feld, wo sie sitzen bleiben. */
+const setzeTiere = (page: Page, x: number, y: number) => page.evaluate(([x, y]) => {
+  const { karte } = (window as unknown as Fenster).pixelacker
+  const tiere = (karte.welt as unknown as { haustiere: { tier: { x: number; y: number; weg: unknown[]; ruhe(s: number, frisst: boolean): void; bewege(dt: number): void } }[] }).haustiere
+  for (const { tier } of tiere) { Object.assign(tier, { x, y, weg: [] }); tier.ruhe(120, false); tier.bewege(0) }
+  return tiere.length
+}, [x, y] as const)
+
+test('Sitzt ein Haustier im Weg, gehen Einführung und Ernte trotzdem', async ({ page }) => {
+  const s = leererStand()
+  s.tutorial = 1
+  s.hindernisse.farm = [{ ...s.hindernisse.farm.find((h) => h.art === 'busch')!, x: 12, y: 18 }]
+  const beet = s.gebaeude.find((g) => g.typ === 'getreide')!
+  Object.assign(beet, { x: 9, y: 16, vorrat: { weizen: 12 } })
+  await oeffne(page, s)
+  expect(await setzeTiere(page, 12.5, 18.5)).toBeGreaterThan(0)
+  const busch = await feldAufBild(page, 12.5, 18.5)
+  await page.mouse.click(busch.x, busch.y - 6)
+  await tafel(page).getByRole('button', { name: 'Wegräumen' }).click()
+  await expect(page.locator('.lehrer')).toContainText('Dein Getreide ist reif')
+
+  await setzeTiere(page, 10, 17)
+  await wische(page, [await feldAufBild(page, 10, 17), await feldAufBild(page, 10.5, 17)])
+  await expect.poll(async () => (await stand(page)).waren.weizen ?? 0).toBeGreaterThanOrEqual(12)
+})
+
+test('Ein Minispiel läuft an, auch wenn die Uhr des ersten Bildes ein wenig nachgeht', async ({ page }) => {
+  const s = musterstand(10)
+  const fehler = await oeffne(page, s)
+  await page.evaluate(() => {
+    const p = (window as unknown as { pixelacker: { oben: { spiele(a: string): void } } }).pixelacker
+    p.oben.spiele('angeln')
+    const echt = performance.now.bind(performance)
+    performance.now = () => echt() + 500
+  })
+  const flaeche = page.locator('.spielfeld')
+  await page.getByRole('button', { name: 'Los!' }).click()
+  await expect(page.locator('.uebersicht-unten .haupt')).toHaveCount(0)
+  const foto = () => flaeche.evaluate((c) => (c as HTMLCanvasElement).toDataURL())
+  const vorher = await foto()
+  await expect.poll(foto).not.toBe(vorher)
+  expect(fehler).toEqual([])
+})

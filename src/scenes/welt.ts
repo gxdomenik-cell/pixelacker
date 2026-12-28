@@ -14,7 +14,7 @@ import { bauphase } from '../core/formeln.ts'
 import { finde, flaecheFrei, gelaende, passtHin, schluessel, type Belegt, belegung } from '../core/land.ts'
 import { gewaehlt, istReif, reife, rezepte } from '../core/produktion.ts'
 import { feldZuWelt, weltZuFeld, type Punkt } from '../core/raster.ts'
-import { zaehle, type Dekostueck, type Gebaeude, type Hindernis, type Warenmenge } from '../core/stand.ts'
+import { EINFUEHRUNG_FERTIG, zaehle, type Dekostueck, type Gebaeude, type Hindernis, type Warenmenge } from '../core/stand.ts'
 import { feldzufall } from '../core/zufall.ts'
 import { eintrag, type AlbumId } from '../data/album.ts'
 import { DEKO, type DekoId } from '../data/deko.ts'
@@ -678,6 +678,9 @@ export class Welt {
     if (this.kraehen.some((k) => this.nah(k, p, 14)) || (this.ausreisser && this.nah(this.ausreisser.bild, p, 14))) return () => { const l = behebeStoerung(this.s, this.spiel.umgebung); this.spiel.geaendert(); if (l) this.ruf.stoerung(l) }
     if (this.fund && (this.nah(this.fund.bild, p, 14) || this.nah(this.fund.blase, p, 6))) return () => { const f = tippeFund(this.s); this.spiel.geaendert(); if (f) this.ruf.fund(f.id, f.neu, f.lohn) }
     if (this.haendler?.bilder.some((b) => this.nah(b, p, 4))) return () => this.ruf.haendler()
+    // Was reif ist, geht dem Streicheln vor. In der Einführung alles, worauf der Pfeil zeigen kann.
+    const g = this.hausBei(p)
+    if ((g && istReif(g)) || (this.s.tutorial < EINFUEHRUNG_FERTIG && this.dingBei(p))) return null
     for (const h of this.haustiere) if (this.nah(h.tier.bild, p, 8)) return () => { h.tier.weg = []; h.tier.ruhe(3, false); zaehle(this.s, 'gestreichelt'); this.spiel.geaendert(); this.ruf.gestreichelt(h.wer, h.tier) }
     return null
   }
@@ -689,7 +692,7 @@ export class Welt {
     if (d?.was === 'gebaeude') { if (!istReif(d.g) || !this.ernte(d.g)) this.ruf.gebaeude(d.g); return }
     const m = this.leute.filter((l) => this.nah(l.bild, p, 0)).sort((a, z) => z.x + z.y - a.x - a.y)[0]
     if (m) { m.weg = []; m.pause = 4; m.richtung = 1; this.ruf.bewohner(m.nr, m); return }
-    if (this.nah(this.figur.bild, p, 0)) { this.figur.winke(); return }
+    if (this.nah(this.figur.bild, p, 0) && !(d && this.s.tutorial < EINFUEHRUNG_FERTIG)) { this.figur.winke(); return }
     if (d?.was === 'hindernis') { this.ruf.hindernis(d.h); return }
     if (d?.was === 'deko' && DEKO[d.d.art].gruppe !== 'weg') { this.ruf.deko(d.d); return }
     const f = weltZuFeld(p.x, p.y)

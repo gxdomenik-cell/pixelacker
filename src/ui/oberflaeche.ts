@@ -5,7 +5,7 @@ import { istVollendet, type Lohn, type Stoerungslohn } from '../core/belohnung.t
 import { bauphase } from '../core/formeln.ts'
 import { lage, type Lage } from '../core/produktion.ts'
 import type { Punkt } from '../core/raster.ts'
-import type { Dekostueck, Gebaeude, Hindernis, MinispielId, Warenmenge } from '../core/stand.ts'
+import { EINFUEHRUNG_FERTIG, type Dekostueck, type Gebaeude, type Hindernis, type MinispielId, type Warenmenge } from '../core/stand.ts'
 import { ALBUM, type AlbumId } from '../data/album.ts'
 import { DEKO } from '../data/deko.ts'
 import { bauplan } from '../data/gebaeude.ts'
@@ -27,7 +27,7 @@ import { dauer, dezimal, zahl } from './format.ts'
 import { gebaeudetafel } from './gebaeude.ts'
 import { haendlertafel, schneidertafel } from './haendler.ts'
 import { lagertafel } from './lager.ts'
-import { FERTIG, Lehrer } from './lehrer.ts'
+import { Lehrer } from './lehrer.ts'
 import { leisten } from './leiste.ts'
 import { albumtafel, mehrtafel } from './mehr.ts'
 import { Meldungen } from './meldungen.ts'
@@ -187,7 +187,7 @@ export class Oberflaeche implements Ui {
     this.ton.musik(stimmungFuer(this.spiel.ort, this.spiel.umgebung.tageszeit))
     this.ton.regen(this.spiel.jahreszeit === 'winter' ? 0 : this.karte.himmel?.niederschlag ?? 0)
     if (!this.s.fertigGefeiert && istVollendet(this.s)) void this.feiere()
-    if (!this.erinnert && this.s.tutorial >= FERTIG && Date.now() - this.s.letzteSicherung > ERINNERN_NACH && !oberstes()) void this.erinnere()
+    if (!this.erinnert && this.s.tutorial >= EINFUEHRUNG_FERTIG && Date.now() - this.s.letzteSicherung > ERINNERN_NACH && !oberstes()) void this.erinnere()
   }
 
   /** Unter einem Menü, das alles verdeckt, muss die Karte nicht weiterzeichnen. */

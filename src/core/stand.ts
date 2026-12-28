@@ -56,6 +56,9 @@ export interface Tagesziel { art: string; ziel: number; stand: number; belohnt: 
 
 export interface Haustier { name: string; farbe: number }
 
+/** Stand der Einführung, wenn sie fertig oder übersprungen ist */
+export const EINFUEHRUNG_FERTIG = 99
+
 export interface Spielstand {
   version: number
   startwert: number

@@ -9,12 +9,16 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
+  // Die Rechner von GitHub haben keine Grafikkarte und zeichnen langsam
+  timeout: process.env.CI ? 90_000 : 30_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   use: { baseURL: adresse, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers: 'block' },
   // Die vier Größen aus dem Bauplan, Abschnitt 18
   projects: [
     { name: 'handy-hoch', use: { viewport: { width: 360, height: 640 }, ...TOUCH } },
     { name: 'handy-quer', use: { viewport: { width: 640, height: 360 }, ...TOUCH } },
-    { name: 'tablet', use: { viewport: { width: 820, height: 1180 }, ...TOUCH } },
+    // Einfache Auflösung: Die feine prüfen schon die Handys, und ohne Grafikkarte dauert das große Bild sonst zu lange
+    { name: 'tablet', use: { viewport: { width: 820, height: 1180 }, ...TOUCH, deviceScaleFactor: 1 } },
     { name: 'pc', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'installiert', testMatch: 'offline.spec.ts', use: { viewport: { width: 360, height: 640 }, ...TOUCH, serviceWorkers: 'allow' } },
   ],

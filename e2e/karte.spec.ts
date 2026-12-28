@@ -64,7 +64,7 @@ test('Ziehen verschiebt die Karte genau mit dem Finger oder der Maus', async ({ 
   expect(danach.y - feld.y).toBeCloseTo(-40, 0)
 })
 
-test('Schwung lässt die Karte ausgleiten, mit „Weniger Bewegung“ bleibt sie sofort stehen', async ({ page, hasTouch }) => {
+test('Schwung lässt die Karte ausgleiten, mit „Weniger Bewegung“ bleibt sie sofort stehen', async ({ page, hasTouch, deviceScaleFactor }) => {
   test.skip(!hasTouch)
   const wisch = async () => {
     const f = await finger(page)
@@ -73,7 +73,7 @@ test('Schwung lässt die Karte ausgleiten, mit „Weniger Bewegung“ bleibt sie
     for (let i = 1; i <= 6; i++) await f.zieh([200 - i * 12, 180])
     await f.hoch()
     await ruhig(page)
-    return (((await ansicht(page)).x - vorher.x) * vorher.zoom) / 2
+    return (((await ansicht(page)).x - vorher.x) * vorher.zoom) / deviceScaleFactor!
   }
   await oeffne(page)
   expect(await wisch()).toBeGreaterThan(90)
@@ -83,28 +83,29 @@ test('Schwung lässt die Karte ausgleiten, mit „Weniger Bewegung“ bleibt sie
   expect(await wisch()).toBeLessThanOrEqual(73)
 })
 
-test('Mit zwei Fingern zoomen rastet auf einer scharfen Stufe ein', async ({ page, hasTouch }) => {
+test('Mit zwei Fingern zoomen rastet auf einer scharfen Stufe ein', async ({ page, hasTouch, deviceScaleFactor }) => {
   test.skip(!hasTouch)
   await oeffne(page)
   const { width, height } = page.viewportSize()!
   const [x, y] = [width / 2, height / 2]
+  const doppelt = 2 * deviceScaleFactor!
   const f = await finger(page)
   await f.runter([x - 40, y], [x + 40, y])
   for (let i = 1; i <= 8; i++) await f.zieh([x - 40 - i * 5, y], [x + 40 + i * 5, y])
-  expect((await ansicht(page)).zoom).toBeCloseTo(4, 1)
+  expect((await ansicht(page)).zoom).toBeCloseTo(doppelt, 1)
   await f.zieh([x - 88, y], [x + 88, y])
   await f.hoch([x - 88, y])
   await f.hoch()
   await ruhig(page)
   const a = await ansicht(page)
-  expect(a).toMatchObject({ zoom: 4, stufe: 2 })
+  expect(a).toMatchObject({ zoom: doppelt, stufe: 2 })
   // Danach verschiebt ein einzelner Finger wieder ganz normal
   await f.runter([x, y])
   for (let i = 1; i <= 6; i++) await f.zieh([x, y + i * 10])
   f.warte(0.15)
   await f.hoch()
   await ruhig(page)
-  expect(((a.y - (await ansicht(page)).y) * 4) / 2).toBeCloseTo(60, 0)
+  expect(((a.y - (await ansicht(page)).y) * doppelt) / deviceScaleFactor!).toBeCloseTo(60, 0)
 })
 
 test('Mausrad zoomt dorthin, wo der Zeiger steht', async ({ page, hasTouch }) => {

@@ -286,3 +286,21 @@ test('Ein zweites Fenster übernimmt, das erste ruht', async ({ page, context })
   expect((await stand(zweites)).muenzen).toBeGreaterThanOrEqual(77_777)
   await expect(page.locator('dialog')).toContainText('Woanders geöffnet')
 })
+
+test('Musik beginnt erst nach dem ersten Tippen, wechselt mit dem Ort und lässt sich abschalten', async ({ page }) => {
+  type Innen = { k: AudioContext | null; stueck: { stimmung: string; quelle: AudioBufferSourceNode } | null }
+  const ton = () => page.evaluate(() => { const t = (window as unknown as { pixelacker: { oben: { ton: Innen } } }).pixelacker.oben.ton; return { an: t.k?.state ?? 'aus', stueck: t.stueck?.stimmung ?? null, puffer: t.stueck ? t.stueck.quelle.buffer!.duration - t.stueck.quelle.loopEnd : null } })
+  await oeffne(page, musterstand(6), { musik: true, effekte: true })
+  expect(await ton()).toMatchObject({ an: 'aus', stueck: null })
+  await haupt(page, 'mehr').click()
+  await expect.poll(async () => (await ton()).stueck, { timeout: 20_000 }).toBe('hof')
+  // Hinter dem Ende der Schleife liegt noch Musik, sonst entstünde eine Lücke
+  expect((await ton()).puffer).toBeGreaterThan(0.2)
+  await imSpiel(page, (p) => p.spiel.reiseNach('wald'))
+  await expect.poll(async () => (await ton()).stueck, { timeout: 20_000 }).toBe('natur')
+  await bereit(page)
+  if ((await tafel(page).count()) === 0) await haupt(page, 'mehr').click()
+  await tafel(page).getByRole('button', { name: 'Einstellungen' }).click()
+  await page.getByRole('switch', { name: 'Musik' }).click()
+  await expect.poll(async () => (await ton()).stueck).toBe(null)
+})

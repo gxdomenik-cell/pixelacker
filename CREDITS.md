@@ -4,6 +4,17 @@
 
 Alle Bilder, Figuren, Gebäude, Tiere und Symbole sind selbst gezeichnet (`src/art`).
 
+## Musik
+
+Alle vier Stücke stehen laut ihrer Seite unter [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.de), geprüft am 28.12.2026. Sie sind gekürzt, in der Lautstärke angeglichen und zu Schleifen geschnitten.
+
+| Stück | Urheber | Im Spiel |
+|---|---|---|
+| [Apple Cider](https://opengameart.org/content/apple-cider) | Zane Little Music | Farm und Dorf (`hof`) |
+| [Sunset Plains](https://opengameart.org/content/sunset-plains) | Yoiyami | Wald, See und Abend (`natur`) |
+| [Harmony in the Mists](https://opengameart.org/content/harmony-in-the-mists) | Tsorthan Grove | Berge (`berge`) |
+| [First Light Particles](https://opengameart.org/content/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track) | Yoiyami | Nacht (`nacht`) |
+
 ## Klänge
 
 Alle Geräusche entstehen beim Spielen aus eigenen Tönen (`src/ton`), es gibt keine fremden Aufnahmen.

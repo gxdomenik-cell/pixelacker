@@ -16,7 +16,7 @@ concurrency:
 jobs:
   pruefen:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,8 +26,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
       # Für die Veröffentlichung noch einmal mit der Adresse, unter der das Spiel dann liegt
       - if: github.ref == 'refs/heads/main'
         run: npm run build
@@ -38,9 +36,28 @@ jobs:
         with:
           path: dist
 
+  # Jede Bildschirmgröße auf einem eigenen Rechner, sonst dauert es zu lange
+  bedienung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        groesse: [handy-hoch, handy-quer, tablet, pc, installiert]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- --project=${{ matrix.groesse }}
+
   veroeffentlichen:
     if: github.ref == 'refs/heads/main'
-    needs: pruefen
+    needs: [pruefen, bedienung]
     runs-on: ubuntu-latest
     permissions:
       pages: write

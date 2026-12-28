@@ -1,41 +1,11 @@
 import Phaser from 'phaser'
 import { Pixelbild } from '../art/pixelbild.ts'
-import { feldzufall } from '../core/zufall.ts'
+import { farben, himmelsfarbe, nachts, wetter } from '../core/himmel.ts'
 import type { Jahreszeit } from '../data/album.ts'
-import { HIMMEL, LICHTER, NACHTS, WETTER } from '../data/stimmung.ts'
+import { WETTER } from '../data/stimmung.ts'
 import type { Bilder } from './bilder.ts'
 
 export const TIEFE = { wiese: -3000, boden: -2000, wasser: -1999, raster: -1990, weg: -1500, geist: 5000, schleier: 9000, licht: 9001, wetter: 9100, blase: 9200 } as const
-
-/** Mischt zwischen den Stützstellen einer Stundentabelle. */
-export function verlauf<T>(tabelle: readonly (readonly [number, T])[], stunde: number, mische: (a: T, b: T, t: number) => T): T {
-  for (let i = 1; i < tabelle.length; i++) {
-    const [h1, b] = tabelle[i]!
-    const [h0, a] = tabelle[i - 1]!
-    if (stunde <= h1) return mische(a, b, (stunde - h0) / (h1 - h0))
-  }
-  return tabelle[0]![1]
-}
-const zahlen = (a: number, b: number, t: number) => a + (b - a) * t
-export function farben(a: number, b: number, t: number): number {
-  let n = 0
-  for (const s of [16, 8, 0]) n |= Math.round(zahlen((a >> s) & 255, (b >> s) & 255, t)) << s
-  return n
-}
-export const himmelsfarbe = (stunde: number) => verlauf(HIMMEL, stunde, farben)
-export const lichtstaerke = (stunde: number) => verlauf(LICHTER, stunde, zahlen)
-const nachts = (stunde: number) => verlauf(NACHTS, stunde, zahlen)
-
-/** Wetter ergibt sich aus der Uhr, gespeichert werden muss nichts. Liefert die Stärke von 0 bis 1. */
-export function wetter(ms: number, startwert: number): number {
-  const lang = WETTER.alleMinuten * 60_000
-  const nr = Math.floor(ms / lang)
-  const w = (n: number) => feldzufall(startwert, nr % 100_000, n)
-  if (w(0) > WETTER.chance) return 0
-  const dauer = (WETTER.dauer[0] + w(1) * (WETTER.dauer[1] - WETTER.dauer[0])) * 60_000
-  const seit = (ms % lang) - w(2) * (lang - dauer)
-  return seit < 0 || seit > dauer ? 0 : Math.min(1, seit / 12_000, (dauer - seit) / 12_000)
-}
 
 interface Teilchen { bild: Phaser.GameObjects.Image; x: number; y: number; z: number }
 

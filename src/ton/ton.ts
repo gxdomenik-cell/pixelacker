@@ -1,8 +1,11 @@
-import { TON, type Stimmung } from '../data/musik.ts'
+import { SCHLEIFE, TON, type Stimmung } from '../data/musik.ts'
 import type { Klang } from '../ui/ui.ts'
 
 type Kontext = AudioContext
 interface Stueck { stimmung: Stimmung; quelle: AudioBufferSourceNode; laut: GainNode }
+
+/** OGG ist kleiner, ältere iPhones brauchen M4A */
+const datei = (s: Stimmung) => `${import.meta.env.BASE_URL}ton/${s}.${document.createElement('audio').canPlayType('audio/ogg; codecs="opus"') !== '' ? 'ogg' : 'm4a'}`
 
 /** Spielt Musik und Geräusche. Vor der ersten Berührung entsteht kein Ton, und andere Wiedergaben auf dem Gerät laufen weiter. */
 export class Ton {
@@ -20,12 +23,14 @@ export class Ton {
   private still = false
   private regenlaut = 0
   private zuletzt = new Map<Klang, number>()
+  private vorrat: number | undefined
 
   /** Bei jeder Berührung aufrufen. Erst hier darf der Browser Ton freigeben. */
   beruehrt() {
     if (!this.musikAn && !this.effekteAn) return
     if (!this.k) this.beginne()
-    if (this.k && this.k.state !== 'running' && !this.still) void this.k.resume().then(() => this.pruefeMusik()).catch(() => {})
+    if (this.k && this.k.state !== 'running' && !this.still) void this.k.resume().catch(() => {})
+    this.pruefeMusik()
   }
 
   private beginne() {
@@ -36,6 +41,8 @@ export class Ton {
     if (sitzung) try { sitzung.type = 'ambient' } catch { /* Ältere Geräte kennen das nicht */ }
     try { this.k = new Art({ latencyHint: 'interactive', sampleRate: 32000 }) } catch { this.k = new Art() }
     const { k } = this
+    // Manche Browser geben den Ton sofort frei, andere erst einen Moment später
+    k.onstatechange = () => this.pruefeMusik()
     this.musikweg = k.createGain(); this.effektweg = k.createGain(); this.regenweg = k.createGain()
     this.musikweg.gain.value = this.musikAn ? TON.musik : 0
     this.effektweg.gain.value = this.effekteAn ? TON.effekte : 0
@@ -99,9 +106,7 @@ export class Ton {
     this.laedt = stimmung
     try {
       const k = this.k!
-      // OGG ist kleiner, Safari braucht M4A
-      const ogg = document.createElement('audio').canPlayType('audio/ogg; codecs="opus"') !== ''
-      const antwort = await fetch(`${import.meta.env.BASE_URL}ton/${stimmung}.${ogg ? 'ogg' : 'm4a'}`)
+      const antwort = await fetch(datei(stimmung))
       if (!antwort.ok) throw new Error(`Musik ${stimmung}: ${antwort.status}`)
       const daten = await k.decodeAudioData(await antwort.arrayBuffer())
       // Inzwischen kann man woanders sein oder die Musik ausgemacht haben
@@ -110,17 +115,26 @@ export class Ton {
       const quelle = k.createBufferSource()
       quelle.buffer = daten
       quelle.loop = true
+      quelle.loopStart = 0.15
+      quelle.loopEnd = 0.15 + SCHLEIFE[stimmung]
       const laut = k.createGain()
       laut.gain.value = 0
       laut.gain.setTargetAtTime(1, k.currentTime, TON.ueberblenden / 3)
       quelle.connect(laut).connect(this.musikweg)
-      quelle.start()
+      quelle.start(0, 0.25)
       this.stueck = { stimmung, quelle, laut }
+      this.vorrat ??= window.setTimeout(() => void this.holeVorrat(), TON.vorrat * 1000)
     } catch (e) {
       console.warn(e)
       this.gescheitert.add(stimmung)
       setTimeout(() => { this.gescheitert.delete(stimmung); this.pruefeMusik() }, 60_000)
     } finally { if (this.laedt === stimmung) this.laedt = null; if (this.wunsch !== stimmung) this.pruefeMusik() }
+  }
+
+  /** Lädt die übrigen Stücke nacheinander, damit sie auch ohne Internet da sind. Der Dienst im Hintergrund hebt sie auf. */
+  private async holeVorrat() {
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData || !navigator.serviceWorker?.controller) return
+    for (const s of Object.keys(SCHLEIFE) as Stimmung[]) try { await (await fetch(datei(s))).arrayBuffer() } catch { return }
   }
 
   // ---------------------------------------------------------------- Geräusche

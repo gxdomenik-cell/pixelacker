@@ -25,7 +25,8 @@ import type { WareId } from '../data/waren.ts'
 import type { Spiel } from '../spiel.ts'
 import { getroffen, type Bilder, type Bogen, type Haussatz, type Stueck } from './bilder.ts'
 import { bewohnerbogen, Dorfbewohner, haustierbogen, hoftierbogen, Spielfigur, Tier, type Gaenger } from './gaenger.ts'
-import { lichtstaerke, TIEFE } from './himmel.ts'
+import { lichtstaerke } from '../core/himmel.ts'
+import { TIEFE } from './himmel.ts'
 
 type Bild = Phaser.GameObjects.Image
 

@@ -153,6 +153,8 @@ test('Bauen: Auf besetztem Boden geht es nicht, Abreißen bringt alles zurück',
 })
 
 test('Der Spielstand übersteht das Neuladen und wandert per Sicherungscode auf ein neues Gerät', async ({ page, browser }) => {
+  // Drei Starts in zwei Fenstern
+  test.slow()
   const s = musterstand(6)
   s.namen.farm = 'Brombeerhof'
   await oeffne(page, s)
@@ -405,7 +407,8 @@ test('Sitzt ein Haustier im Weg, gehen Einführung und Ernte trotzdem', async ({
   await page.mouse.click(busch.x, busch.y - 6)
   await tafel(page).getByRole('button', { name: 'Wegräumen' }).click()
   await expect(page.locator('.lehrer')).toContainText('Dein Getreide ist reif')
-
+  // Die Karte fährt von selbst zum Beet
+  await ruhig(page)
   await setzeTiere(page, 10, 17)
   await wische(page, [await feldAufBild(page, 10, 17), await feldAufBild(page, 10.5, 17)])
   await expect.poll(async () => (await stand(page)).waren.weizen ?? 0).toBeGreaterThanOrEqual(12)

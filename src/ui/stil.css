@@ -1,0 +1,106 @@
+/* Farben aus src/data/farben.ts. Die richtigen Holztafeln und Schriften kommen mit der Stilprobe. */
+:root {
+  --umriss: #3e2723;
+  --holz: #b07a45;
+  --putz: #f0ddb5;
+  --akzent: #f2c14e;
+  --gras: #6f8b3a;
+  --rand: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--gras);
+  color: var(--umriss);
+  font: 17px/1.4 system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+#spiel { position: fixed; inset: 0; }
+
+#spiel canvas {
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+
+#spiel canvas:active { cursor: grabbing; }
+
+#spiel.fehler { display: grid; place-content: center; padding: 24px; background: var(--putz); text-align: center; }
+
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 3px solid var(--umriss);
+  border-radius: 0;
+  background: var(--putz);
+  color: var(--umriss);
+  font: inherit;
+  font-weight: 650;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:active { background: var(--akzent); }
+button:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+button.leise { background: transparent; }
+
+/* Hochkant unten rechts, in Daumennähe */
+.zoom {
+  position: fixed;
+  right: calc(var(--rand) + env(safe-area-inset-right));
+  bottom: calc(var(--rand) + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 8px;
+}
+
+.zoom button { position: relative; padding: 0; }
+.zoom button::before, .zoom .plus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 4px;
+  margin: auto;
+  background: currentcolor;
+}
+.zoom .plus::after { width: 4px; height: 18px; }
+.zoom [aria-disabled='true'] { background: #cdbd97; color: #8b7466; cursor: default; }
+
+.hinweis {
+  position: fixed;
+  left: calc(var(--rand) + env(safe-area-inset-left));
+  right: calc(var(--rand) + env(safe-area-inset-right));
+  top: calc(var(--rand) + env(safe-area-inset-top));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 3px solid var(--umriss);
+  background: var(--putz);
+  box-shadow: 0 0 0 3px var(--holz);
+}
+
+.hinweis p { flex: 1 1 200px; margin: 0; font-weight: 650; }
+.hinweis button { background: var(--akzent); }
+.hinweis button.leise { background: transparent; }
+
+/* Quer und am PC schmal an der Seite statt über die ganze Breite */
+@media (min-width: 600px) {
+  .hinweis { left: auto; width: 340px; }
+}

@@ -13,10 +13,12 @@ export default defineConfig({
   timeout: process.env.CI ? 90_000 : 30_000,
   expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   use: { baseURL: adresse, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers: 'block' },
-  // Die vier Größen aus dem Bauplan, Abschnitt 18
+  // Die vier Größen aus dem Bauplan, Abschnitt 18, dazu ein iPhone
   projects: [
     { name: 'handy-hoch', use: { viewport: { width: 360, height: 640 }, ...TOUCH } },
     { name: 'handy-quer', use: { viewport: { width: 640, height: 360 }, ...TOUCH } },
+    // Safari baut auf WebKit auf. Das gibt es nur auf den Rechnern von GitHub, sonst läuft hier Chromium in derselben Größe.
+    { name: 'iphone', use: { viewport: { width: 390, height: 844 }, ...TOUCH, browserName: process.env.CI ? 'webkit' : 'chromium' } },
     // Einfache Auflösung: Die feine prüfen schon die Handys, und ohne Grafikkarte dauert das große Bild sonst zu lange
     { name: 'tablet', use: { viewport: { width: 820, height: 1180 }, ...TOUCH, deviceScaleFactor: 1 } },
     { name: 'pc', use: { viewport: { width: 1440, height: 900 } } },

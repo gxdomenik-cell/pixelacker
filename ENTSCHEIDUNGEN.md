@@ -36,6 +36,7 @@ Geändert, damit alle fünf Bedingungen aus Abschnitt 13 in der Simulation mit d
 - **Figuren sind Maßkörper**, die aus jeder Richtung neu gezeichnet werden. Der Kopf ist etwas größer als in echt, damit Gesicht und Frisur erkennbar bleiben.
 - **Bewohner im Dorf** laufen in zwei gezeichneten Richtungen, die anderen beiden sind gespiegelt.
 - **Pixelschrift nur für Überschriften**, Nunito für alles andere.
+- **Fünf Frisuren heißen bei Frauen und Männern gleich**, so wie im Bauplan. Die Gruppe steht im Editor immer daneben.
 
 ### Bedienung
 
@@ -54,5 +55,6 @@ Geändert, damit alle fünf Bedingungen aus Abschnitt 13 in der Simulation mit d
 ### Geprüft und nicht geprüft
 
 - **200 Bewohner bei Nacht und Regen** brauchen 2,4 ms Rechenzeit je Bild, mit vierfach gebremstem Prozessor etwa 11 ms. Für 30 Bilder je Sekunde sind 33 ms erlaubt. Gemessen wurde ohne echte Grafikkarte, die Zeichenleistung eines Handys ist damit nicht belegt.
-- **Safari und echte iPhones** ließen sich nicht prüfen, die Tests laufen in Chromium.
+- **Safari** wird bei jeder Veröffentlichung mit WebKit in iPhone-Größe geprüft. Ein echtes iPhone ersetzt das nicht. Fingerbewegungen lassen sich dort nicht nachstellen, sie laufen nur in Chromium.
+- **Der Bauplan selbst wird geprüft:** `tests/bauplan.test.ts` liest seine Tabellen und Namenslisten und vergleicht sie mit den Zahlen im Spiel.
 - **Der Klang der Musik** ist vermessen (Lautstärke, Nahtstellen), aber nicht angehört.

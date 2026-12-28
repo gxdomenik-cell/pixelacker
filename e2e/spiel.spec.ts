@@ -64,15 +64,15 @@ test('Vom ersten Start bis zum zweiten Beet: Ton, Figur, räumen, ernten, verkau
   expect(fehler).toEqual([])
 })
 
-test('Alle Tafeln passen ins Bild, auch mit großer Schrift', async ({ page }) => {
+for (const gross of [false, true]) test(`Alle Tafeln passen ins Bild und sind gut lesbar, ${gross ? 'große' : 'normale'} Schrift`, async ({ page }) => {
   test.slow()
-  const fehler = await oeffne(page, musterstand(10), { gross: true })
+  const fehler = await oeffne(page, musterstand(10), { gross })
   const { width, height } = page.viewportSize()!
   const pruefe = async (was: string) => {
     await page.waitForTimeout(100)
     await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))))
-    const maengel = await page.evaluate(([w, h]) => {
-      const t = document.querySelector('.tafel, dialog[open]')!
+    const maengel = await page.evaluate(([w, h, mindest]) => {
+      const t = document.querySelector('dialog[open], .tafel')!
       const r = t.getBoundingClientRect()
       const liste: string[] = []
       if (r.left < -1 || r.right > w + 1 || r.top < -1 || r.bottom > h + 1) liste.push(`Tafel ragt hinaus: ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`)
@@ -80,9 +80,30 @@ test('Alle Tafeln passen ins Bild, auch mit großer Schrift', async ({ page }) =
       if (i && i.scrollWidth > i.clientWidth + 1) liste.push(`Inhalt breiter als die Tafel: ${i.scrollWidth} statt ${i.clientWidth}`)
       if (i && i.clientHeight < 120 && !t.classList.contains('klein')) liste.push(`Zu wenig Platz für den Inhalt: ${i.clientHeight}`)
       for (const k of t.querySelectorAll('button, input:not([hidden])')) { const b = k.getBoundingClientRect(); if (b.width && (b.width < 43.5 || b.height < 43.5)) liste.push(`Zu klein: ${k.getAttribute('aria-label') ?? k.textContent} ${Math.round(b.width)}×${Math.round(b.height)}`) }
-      return liste
-    }, [width, height] as const)
-    expect(maengel, was).toEqual([])
+      // Fließtext mindestens 15, mit großer Schrift 19 Punkte. Pixelschrift gibt es nur in Überschriften.
+      const texte = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      while (texte.nextNode()) {
+        const e = texte.currentNode.parentElement!
+        if (!texte.currentNode.textContent!.trim() || !e.checkVisibility({ visibilityProperty: true }) || e.closest('.nur-ton, script, style')) continue
+        const n = parseFloat(getComputedStyle(e).fontSize)
+        if (n < mindest) liste.push(`Zu kleine Schrift: ${n} bei „${texte.currentNode.textContent!.trim().slice(0, 30)}“`)
+      }
+      // Die Zahl der Neuigkeiten sitzt absichtlich auf der Ecke, aller andere Text bleibt in seinem Knopf
+      for (const k of document.querySelectorAll('button')) {
+        const b = k.getBoundingClientRect()
+        if (!b.width || !k.checkVisibility({ visibilityProperty: true })) continue
+        const text = document.createTreeWalker(k, NodeFilter.SHOW_TEXT)
+        const bereich = document.createRange()
+        while (text.nextNode()) {
+          if (text.currentNode.parentElement!.closest('.marke, .nur-ton')) continue
+          bereich.selectNodeContents(text.currentNode)
+          const r = bereich.getBoundingClientRect()
+          if (r.width > 1 && (r.left < b.left + 1 || r.right > b.right - 1 || r.top < b.top || r.bottom > b.bottom)) liste.push(`Text ragt über: ${k.textContent!.slice(0, 30)} ${[r.left - b.left, b.right - r.right, r.top - b.top, b.bottom - r.bottom].map((z) => Math.round(z))}`)
+        }
+      }
+      return [...new Set(liste)]
+    }, [width, height, gross ? 19 : 15] as const)
+    expect.soft(maengel, was).toEqual([])
   }
   const zu = () => tafel(page).getByRole('button', { name: 'Schließen' }).click()
   for (const n of ['bauen', 'lager', 'ziele', 'mehr']) { await haupt(page, n).click(); await pruefe(n); if (n === 'bauen') { await page.getByRole('tab', { name: 'Deko' }).click(); await pruefe('Deko') } if (n === 'lager') { await page.locator('.warenzeile').first().click(); await pruefe('Ware') } if (n !== 'mehr') await zu() }
@@ -95,6 +116,9 @@ test('Alle Tafeln passen ins Bild, auch mit großer Schrift', async ({ page }) =
     await page.evaluate((t) => { const p = (window as unknown as { pixelacker: { spiel: Fenster['pixelacker']['spiel']; oben: { oeffneGebaeude(g: unknown): void } } }).pixelacker; p.oben.oeffneGebaeude(p.spiel.s.gebaeude.find((g) => g.typ === t)) }, typ)
     await pruefe(typ)
   }
+  await zu()
+  await page.evaluate(() => (window as unknown as { pixelacker: { oben: { oeffneFigur(a: string): void } } }).pixelacker.oben.oeffneFigur('friseur'))
+  for (const n of ['Haare', 'Bart', 'Gesicht', 'Körper', 'Kleidung']) { await page.locator('dialog').getByRole('tab', { name: n, exact: true }).first().click(); await pruefe(`Friseur ${n}`) }
   expect(fehler).toEqual([])
 })
 

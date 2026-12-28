@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        groesse: [handy-hoch, handy-quer, tablet, pc, installiert]
+        groesse: [handy-hoch, handy-quer, iphone, tablet, pc, installiert]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,7 +52,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.groesse == 'iphone' && 'webkit' || 'chromium' }}
       - run: npm run e2e -- --project=${{ matrix.groesse }}
 
   veroeffentlichen:

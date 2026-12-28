@@ -94,18 +94,20 @@ export function figurwahl(ui: Ui, art: 'neu' | 'figur' | 'friseur'): Promise<boo
     }
     let bald = 0
     const zeichneBald = () => { cancelAnimationFrame(bald); bald = requestAnimationFrame(zeichne) }
-    /** Ganze Gerätepunkte je Bildpunkt, so groß wie es hineinpasst. Unter den Füßen bleibt Platz für die vier Bewegungsknöpfe. */
+    /** Ganze Gerätepunkte je Bildpunkt, so groß wie es hineinpasst. Die Bewegungsknöpfe stehen hochkant unter den Füßen und quer über dem Kopf. */
     const passeAn = () => {
       const dpr = window.devicePixelRatio || 1
       const r = rahmen.getBoundingClientRect()
       if (!r.width) return
-      const knoepfe = nah() ? 0 : 50
+      const leiste = nah() ? null : rahmen.querySelector<HTMLElement>('.haltungen')
+      const knoepfe = leiste ? leiste.offsetHeight + 6 : 0
+      const untenKnoepfe = leiste && leiste.offsetTop > r.height / 2
       const n = Math.max(1, Math.floor(Math.min(((r.height - knoepfe) * dpr) / (nah() ? 200 : 318), (r.width * dpr) / 190)))
       const breite = Math.ceil((r.width * dpr) / n / 2) * 2
       if (leinen.width !== breite || !hinten) { leinen.width = breite; hinten = leinwand(buehnenbild(breite)) }
       leinen.style.width = `${(breite * n) / dpr}px`
       leinen.style.height = `${(BUEHNE.hoehe * n) / dpr}px`
-      leinen.style.bottom = `${nah() ? 0 : Math.min(0, knoepfe - ((BUEHNE.hoehe - BUEHNE.boden - 8) * n) / dpr)}px`
+      leinen.style.bottom = `${untenKnoepfe ? Math.round((knoepfe - ((BUEHNE.hoehe - BUEHNE.boden - 8) * n) / dpr) * dpr) / dpr : 0}px`
       zeichne()
     }
     const takt = setInterval(() => { bildnr = (bildnr + 1) % BILDER[nah() ? 'steht' : haltung]; zeichneBald() }, 130)

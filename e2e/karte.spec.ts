@@ -39,7 +39,7 @@ test('Alle sichtbaren Felder des eigenen Landes sind gezeichnet, dahinter beginn
   expect(fehler).toEqual([])
 })
 
-/** Berührungen mit einem oder mehreren Fingern, so wie sie ein Handy meldet. */
+/** Berührungen mit einem oder mehreren Fingern, so wie sie ein Handy meldet. Nur in Chromium, WebKit bietet Tests dafür keinen Zugang. */
 async function finger(page: Page) {
   const cdp = await page.context().newCDPSession(page)
   // Feste Zeitabstände, damit das Ergebnis nicht davon abhängt, wie schnell der Testrechner ist
@@ -52,12 +52,12 @@ async function finger(page: Page) {
   return { warte, runter: (...p: [number, number][]) => sende('touchStart', p), zieh: (...p: [number, number][]) => sende('touchMove', p), hoch: (...p: [number, number][]) => sende('touchEnd', p) }
 }
 
-test('Ziehen verschiebt die Karte genau mit dem Finger oder der Maus', async ({ page, hasTouch }) => {
+test('Ziehen verschiebt die Karte genau mit dem Finger oder der Maus', async ({ page, hasTouch, browserName }) => {
   await oeffne(page)
   const { width, height } = page.viewportSize()!
   const [x, y] = [width / 2, height / 2]
   const feld = await feldAufBild(page, 12, 12)
-  if (hasTouch) {
+  if (hasTouch && browserName === 'chromium') {
     const f = await finger(page)
     await f.runter([x, y])
     for (let i = 1; i <= 8; i++) await f.zieh([x + i * 10, y - i * 5])
@@ -76,8 +76,8 @@ test('Ziehen verschiebt die Karte genau mit dem Finger oder der Maus', async ({ 
   expect(danach.y - feld.y).toBeCloseTo(-40, 0)
 })
 
-test('Schwung lässt die Karte ausgleiten, mit „Weniger Bewegung“ bleibt sie sofort stehen', async ({ page, hasTouch, deviceScaleFactor }) => {
-  test.skip(!hasTouch)
+test('Schwung lässt die Karte ausgleiten, mit „Weniger Bewegung“ bleibt sie sofort stehen', async ({ page, hasTouch, deviceScaleFactor, browserName }) => {
+  test.skip(!hasTouch || browserName !== 'chromium', 'Braucht echte Fingerbewegungen')
   const wisch = async () => {
     const f = await finger(page)
     const vorher = await ansicht(page)
@@ -95,8 +95,8 @@ test('Schwung lässt die Karte ausgleiten, mit „Weniger Bewegung“ bleibt sie
   expect(await wisch()).toBeLessThanOrEqual(73)
 })
 
-test('Mit zwei Fingern zoomen rastet auf einer scharfen Stufe ein', async ({ page, hasTouch, deviceScaleFactor }) => {
-  test.skip(!hasTouch)
+test('Mit zwei Fingern zoomen rastet auf einer scharfen Stufe ein', async ({ page, hasTouch, deviceScaleFactor, browserName }) => {
+  test.skip(!hasTouch || browserName !== 'chromium', 'Braucht echte Fingerbewegungen')
   await oeffne(page)
   const { width, height } = page.viewportSize()!
   const [x, y] = [width / 2, height / 2]

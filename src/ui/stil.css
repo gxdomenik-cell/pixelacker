@@ -25,8 +25,10 @@
   --rechts: env(safe-area-inset-right);
   --leiste: 66px;
   font-size: 16px;
+  /* Kleinste Schrift: 15 Punkte, mit größerer Schrift 19 */
+  --klein: .9375rem;
 }
-:root.gross { font-size: 19px; --leiste: 74px; }
+:root.gross { font-size: 19px; --leiste: 74px; --klein: 1rem; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -55,7 +57,7 @@ h2 { font-size: 1.5rem; }
 h3 { font-size: 1.2rem; }
 h2:focus { outline: none; }
 p { margin: 0; }
-.leise { color: var(--leise); font-size: .9375rem; }
+.leise { color: var(--leise); font-size: var(--klein); }
 .fett { font-weight: 800; }
 .pixel { display: block; image-rendering: pixelated; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .symbol { flex: none; }
@@ -102,10 +104,10 @@ p { margin: 0; }
 
 /* Hauptknöpfe */
 .hauptmenue { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 5px calc(4px + var(--rechts)) calc(5px + var(--unten)) calc(4px + var(--links)); border-top: 3px solid var(--umriss); background: var(--brett) 0 0 / 192px 64px; box-shadow: inset 0 3px 0 var(--holz-hell); }
-.hauptmenue .knopf { position: relative; flex-direction: column; gap: 0; min-width: 0; min-height: calc(var(--leiste) - 16px); margin: 3px; padding: 2px 0 4px; font-size: .9375rem; line-height: 1.1; }
+.hauptmenue .knopf { position: relative; flex-direction: column; gap: 0; min-width: 0; min-height: calc(var(--leiste) - 16px); margin: 3px; padding: 2px 0 4px; font-size: var(--klein); line-height: 1.1; }
 .hauptmenue .knopf:active, .hauptmenue .knopf[aria-pressed='true'] { padding: 4px 0 2px; }
 .hauptmenue .knopf[aria-pressed='true'] { --flaeche: var(--akzent); --kante: var(--akzent-dunkel); }
-.marke { position: absolute; top: -5px; right: -3px; min-width: 22px; height: 22px; padding: 0 5px; border: 3px solid var(--umriss); background: var(--rot); color: #fff; font-size: .875rem; font-weight: 800; line-height: 16px; text-align: center; }
+.marke { position: absolute; top: -5px; right: -3px; min-width: 22px; height: calc(var(--klein) + 7px); padding: 0 5px; border: 3px solid var(--umriss); background: var(--rot); color: #fff; font-size: var(--klein); font-weight: 800; line-height: 16px; text-align: center; }
 .marke:empty { display: none; }
 
 .werkzeuge, .zoom { position: fixed; z-index: 9; bottom: calc(var(--leiste) + 14px + var(--unten)); display: grid; gap: 4px; }
@@ -178,7 +180,7 @@ body.modus .zoom { bottom: calc(118px + var(--unten)); }
 
 /* Kacheln zum Auswählen */
 .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 4px; }
-.kachel { position: relative; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 2px 7px; font-size: .9375rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; hyphens: manual; }
+.kachel { position: relative; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 2px 7px; font-size: var(--klein); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; hyphens: manual; }
 .kachel[aria-checked='true'], .kachel[aria-pressed='true'] { --flaeche: #ffe6a0; --kante: var(--akzent-dunkel); }
 .kachel:is([aria-checked='true'], [aria-pressed='true'])::after { content: '✓'; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--umriss); color: var(--akzent); font-size: 14px; font-weight: 900; line-height: 20px; }
 .kachel[aria-disabled='true'] { --flaeche: #ddd0b4; --kante: #c2b08c; }
@@ -201,7 +203,7 @@ body.modus .zoom { bottom: calc(118px + var(--unten)); }
 @keyframes von-oben { from { transform: translateY(-14px); opacity: 0; } }
 .schilder { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
 .schild { position: absolute; left: 0; top: 0; will-change: transform; }
-.schild > span { display: flex; align-items: center; gap: 4px; width: max-content; padding: 1px 7px; border: 3px solid var(--umriss); background: var(--putz-hell); font-size: .9375rem; font-weight: 800; transform: translate(-50%, -100%); font-variant-numeric: tabular-nums; }
+.schild > span { display: flex; align-items: center; gap: 4px; width: max-content; padding: 1px 7px; border: 3px solid var(--umriss); background: var(--putz-hell); font-size: var(--klein); font-weight: 800; transform: translate(-50%, -100%); font-variant-numeric: tabular-nums; }
 .schild.steigt > span { border: 0; background: none; color: #fff; font-size: 1.1rem; text-shadow: 2px 0 var(--umriss), -2px 0 var(--umriss), 0 2px var(--umriss), 0 -2px var(--umriss), 2px 2px var(--umriss), -2px -2px var(--umriss), 2px -2px var(--umriss), -2px 2px var(--umriss); animation: steigt 1.3s ease-out forwards; }
 @keyframes steigt { from { transform: translate(-50%, -60%); } 70% { opacity: 1; } to { transform: translate(-50%, -260%); opacity: 0; } }
 
@@ -247,7 +249,7 @@ dialog { color: inherit; }
 @media (min-aspect-ratio: 1/1) and (max-height: 420px) {
   .meldungen { top: calc(6px + var(--oben)); left: 50%; }
   .tafel-kopf { padding-bottom: 3px; }
-  .hauptmenue .knopf { font-size: .9375rem; }
+  .hauptmenue .knopf { font-size: var(--klein); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
@@ -262,12 +264,12 @@ dialog { color: inherit; }
 
 /* Charaktererstellung */
 .figurwahl { display: grid; grid-template: minmax(180px, 40dvh) minmax(0, 1fr) / minmax(0, 1fr); height: 100%; background: var(--putz-hell); }
-.buehne { position: relative; overflow: hidden; background: #a7c9da; touch-action: none; cursor: grab; border-bottom: 3px solid var(--umriss); }
+.buehne { position: relative; overflow: hidden; background: linear-gradient(#a7c9da 60%, #6F8B3A 60%); touch-action: none; cursor: grab; border-bottom: 3px solid var(--umriss); }
 .buehne-figur { position: absolute; left: 50%; transform: translateX(-50%); }
 .dreh { position: absolute; top: 50%; margin: 0; transform: translateY(-50%); }
 .dreh.links { left: calc(10px + var(--links)); } .dreh.rechts { right: calc(10px + var(--rechts)); }
 .haltungen { position: absolute; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; gap: 2px; }
-.haltungen .knopf { min-height: 44px; padding: 2px 9px 4px; font-size: .9375rem; }
+.haltungen .knopf { min-height: 44px; padding: 2px 6px 4px; font-size: var(--klein); }
 .figur-rechts { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--papier) 0 0 / 96px 96px; }
 .figur-rechts > .tafel-kopf { padding: 6px 10px; }
 .figur-rechts > .reiter { margin: 6px 4px 4px; }
@@ -294,7 +296,13 @@ dialog { color: inherit; }
 .schatten { filter: brightness(0) opacity(.5); }
 .bildplatz.winzig { width: 52px; height: 42px; }
 .ganz { grid-column: 1 / -1; }
-@media (max-width: 380px) { .schmal-weg { display: none; } }
+@media (max-width: 460px) { .schmal-weg { display: none; } }
+@media (max-width: 560px) { :root.gross .schmal-weg { display: none; } }
+/* Vier große Zahlen nebeneinander, notfalls in zwei Reihen */
+.reserven .knopf { flex: 1 0 auto; min-width: 46px; padding-inline: 6px; }
+@media (max-width: 400px) { .haltungen .knopf { padding-inline: 2px; } }
+/* Auf der schmalen Bühne quer passen nur zwei nebeneinander, darum stehen sie dort oben im Himmel */
+@media (min-aspect-ratio: 1/1) and (max-width: 860px) { .haltungen { top: calc(6px + var(--oben)); bottom: auto; display: grid; grid-template-columns: repeat(2, max-content); } }
 @media (min-aspect-ratio: 1/1) {
   .figurwahl { grid-template: minmax(0, 1fr) / minmax(210px, 42vw) minmax(0, 1fr); }
   .buehne { border-bottom: 0; border-right: 3px solid var(--umriss); }

@@ -31,11 +31,11 @@ function aehnlichste(liste: { name: string; bilder: Pixelbild[] }[]) {
 const gesichter = (a: Aussehen) => [0, 2, 4].map((r) => figurbild(a, r, 'steht', 0, false, 'gesicht'))
 
 describe('Figuren', () => {
-  it('hat 200 Frisuren und 20 Bärte mit eigenen Namen', () => {
+  // „Wolf Cut“ und vier weitere stehen im Bauplan bei Frauen und Männern. Die Gruppe steht immer daneben.
+  it('hat 200 Frisuren und 20 Bärte, deren Name in ihrer Gruppe nur einmal vorkommt', () => {
     expect(FRISUR_IDS).toHaveLength(200)
     expect(BART_IDS).toHaveLength(20)
-    for (const g of ['fk', 'fm', 'mk', 'mm']) expect(FRISUR_IDS.filter((id) => id.startsWith(g))).toHaveLength(50)
-    expect(new Set(FRISUR_IDS.map((id) => FRISUREN[id]!.name)).size).toBe(200)
+    for (const g of ['fk', 'fm', 'mk', 'mm']) expect(new Set(FRISUR_IDS.filter((id) => id.startsWith(g)).map((id) => FRISUREN[id]!.name)).size).toBe(50)
     expect(new Set(BART_IDS.map((id) => BAERTE[id]!.name)).size).toBe(20)
   })
 

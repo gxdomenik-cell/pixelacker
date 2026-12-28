@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { DEKO } from '../src/data/deko.ts'
-import { BART_IDS, BAERTE, FRISUREN, FRISUR_IDS } from '../src/data/frisuren.ts'
+import { BAERTE, FRISUREN } from '../src/data/frisuren.ts'
 import { GEBAEUDE } from '../src/data/gebaeude.ts'
 import { KLEIDUNG } from '../src/data/kleidung.ts'
 import { dauer, prozent, trennbar, zahl } from '../src/ui/format.ts'
@@ -33,11 +33,6 @@ describe('Trennstellen', () => {
       for (const stueck of t.split(/[\u00ad\s-]/)) expect(stueck.length, t).toBeLessThan(16)
     }
   })
-})
-
-test('200 Frisuren und 20 Bärte haben eigene Namen', () => {
-  expect(FRISUR_IDS).toHaveLength(200)
-  expect(BART_IDS).toHaveLength(20)
 })
 
 test('In den Menüs stehen keine Texte, die nicht aus src/data kommen', () => {

@@ -90,7 +90,7 @@ export function warentafel(ui: Ui, w: WareId): Tafelwunsch {
       el('div', { klasse: 'karte' },
         bereich(() => (hatMarkt(ui.s) ? 1 : 0), () => (hatMarkt(ui.s) ? el('div', { klasse: 'zeile' }, el('div', { klasse: 'wachs' }, el('p', { klasse: 'fett' }, L.vonAllein), el('p', { klasse: 'leise' }, L.vonAlleinText)), schalter(L.vonAllein, () => vonAllein(ui.s, w), (an) => { ui.s.verkauf[w] = an; ui.spiel.geaendert() })) : el('p', { klasse: 'leise' }, `${L.vonAllein}: ${L.ohneMarkt}`))),
         el('div', { klasse: 'zeile weit' }, el('div', {}, el('p', { klasse: 'fett' }, L.reserve), el('p', { klasse: 'leise' }, L.reserveText)), el('span', { klasse: 'zahl-gross' }, () => zahl(ui.s.reserve[w] ?? 0))),
-        el('div', { klasse: 'zeile um' }, reserveknopf(ui, w, 0), reserveknopf(ui, w, 0.25), reserveknopf(ui, w, 0.5), reserveknopf(ui, w, 1))),
+        el('div', { klasse: 'zeile um reserven' }, reserveknopf(ui, w, 0), reserveknopf(ui, w, 0.25), reserveknopf(ui, w, 0.5), reserveknopf(ui, w, 1))),
       verwendet.length ? el('p', { klasse: 'leise' }, `${L.gebraucht}: ${verwendet.map((t) => bauplan(t).name).join(', ')}. ${L.eigenbedarf}`) : null),
   }
 }

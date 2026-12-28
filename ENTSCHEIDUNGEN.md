@@ -4,7 +4,7 @@ Was der Bauplan (`CLAUDE.md`) offen lässt und wie es gelöst ist. Neueste Etapp
 
 ## Etappe 1: Gerüst
 
-- **Eigener Ordner.** Das Spiel liegt abgeschlossen in `pixelacker/` und berührt den Kalorientracker nicht. Der Ordner lässt sich unverändert in ein eigenes Repository verschieben, erst dort wird `.github/workflows/pages.yml` wirksam. Offen: Zustimmung der Auftraggeberin zum eigenen Repository.
+- **Eigenes Repository** `pixelacker`, mit Zustimmung der Auftraggeberin. Begonnen wurde das Spiel in einem Ordner des Kalorientrackers.
 - **Phaser 4.3.0**, die aktuelle stabile Version vom 10.12.2026, exakt festgeschrieben wie alle anderen Pakete.
 - **Zoomstufen zählen in CSS-Pixeln**, gezeichnet wird in echten Gerätepunkten. Auf Handys mit feinem Bildschirm ist dadurch auch 0,5× ganzzahlig und scharf. Krumme Auflösungen werden auf die nächste ganze Stufe gerundet.
 - **Zoomen mit zwei Fingern** ist während der Geste stufenlos und rastet beim Loslassen auf der nächsten Stufe ein.

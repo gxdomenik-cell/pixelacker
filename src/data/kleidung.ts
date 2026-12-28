@@ -92,7 +92,7 @@ export const KLEIDUNG: Record<string, Kleidungsstueck> = {
   s_riemchen: s('Riemchenschuhe', 'schneider', 1000, 1, { offen: true, extra: ['schnuerung'] }),
   s_fell: s('Fellstiefel', 'schneider', 2000, 2, { extra: ['guertel'] }),
   s_ballerina: s('Ballerinas', 'schneider', 800, 0, { extra: ['umschlag'] }),
-  s_fest: s('Schnallenschuhe', 'schneider', 3200, 0, { extra: ['gold'] }),
+  s_fest: s('Schnallenschuhe', 'schneider', 3200, 1, { extra: ['gold'] }),
 
   o_bade: o('Badeoberteil', 'gebiet', 1500, 0, { kragen: 'traeger', saum: 2, weite: 0, muster: 'ringel' }),
   h_bade: h('Badehose', 'gebiet', 1200, 1, { muster: 'streifen' }),

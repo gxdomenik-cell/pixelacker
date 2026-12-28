@@ -13,6 +13,7 @@ const wachstum = (stufe: number, frueh: number, spaet: number) =>
   frueh ** (Math.min(stufe, W.spaetAb - 1) - 1) * spaet ** Math.max(0, stufe - (W.spaetAb - 1))
 
 const rabatt = (stufe: number) => W.anfangsrabatt[stufe - 1] ?? 1
+const holzrabatt = (stufe: number) => W.anfangsrabattHolz[stufe - 1] ?? 1
 
 /** Preis, um `stufe` zu erreichen. Stufe 1 ist der Neubau. */
 export function kosten(typ: GebaeudeId, stufe: number): Kosten {
@@ -28,7 +29,7 @@ function berechneKosten(typ: GebaeudeId, stufe: number): Kosten {
   const mal = rabatt(stufe) * (typ === 'farmhaus' ? W.farmhausFaktor : 1)
   // Stein gibt es erst in den Bergen, und die öffnen sich mit Farmhaus 11. Der Schritt dorthin kommt deshalb ohne aus.
   const steinAb = typ === 'farmhaus' ? W.steinAb + 1 : W.steinAb
-  const holz = p.holz * wachstum(stufe, W.holzWachstum, W.holzSpaetWachstum) * rabatt(stufe) * (typ === 'farmhaus' ? W.farmhausHolzFaktor : 1)
+  const holz = p.holz * wachstum(stufe, W.holzWachstum, W.holzSpaetWachstum) * holzrabatt(stufe) * (typ === 'farmhaus' ? W.farmhausHolzFaktor : 1)
   return {
     muenzen: rund(p.muenzen * wachstum(stufe, W.kostenWachstum, W.spaetWachstum) * mal),
     holz: rund(holz),

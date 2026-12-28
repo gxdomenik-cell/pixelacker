@@ -17,8 +17,8 @@ test('Alle sichtbaren Felder des eigenen Landes sind gezeichnet, dahinter beginn
   const { width, height } = page.viewportSize()!
   const orte = async (felder: (readonly [number, number])[]) => {
     const alle = await Promise.all(felder.map(async ([x, y]) => ({ feld: `${x}/${y}`, ...(await feldAufBild(page, x, y)) })))
-    // Nur Stellen, an denen kein Knopf liegt
-    return page.evaluate(([punkte, w, h]) => punkte.filter((p) => p.x > 10 && p.y > 10 && p.x < w - 10 && p.y < h - 10 && document.elementFromPoint(p.x, p.y)?.tagName === 'CANVAS'), [alle, width, height] as const)
+    // Nur Stellen mit Abstand zu allen Knöpfen, denn deren Rand ist ein Schatten und zählt nicht zum Knopf
+    return page.evaluate(([punkte, w, h]) => punkte.filter((p) => p.x > 15 && p.y > 15 && p.x < w - 15 && p.y < h - 15 && [-14, 0, 14].every((dx) => [-14, 0, 14].every((dy) => document.elementFromPoint(p.x + dx, p.y + dy)?.tagName === 'CANVAS'))), [alle, width, height] as const)
   }
   // Am Rand ragen Bäume aus der Wildwiese herein
   const reihe = [2, 4, 9, 14, 19, n - 3]

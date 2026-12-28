@@ -10,6 +10,8 @@ export const WIRTSCHAFT = {
   spaetAb: 12,
   spaetWachstum: 1.7,
   anfangsrabatt: [0.3, 0.45, 0.65, 0.85],
+  /** Für Holz gilt der Rabatt länger. Bis Farmhaus 5 gibt es nur Holzplatz und Gestrüpp, danach die Holzfäller im Wald. */
+  anfangsrabattHolz: [0.25, 0.3, 0.35, 0.4, 0.5, 0.7],
   farmhausFaktor: 3,
   /** Beim Holz etwas milder, sonst steht der Bau um Stufe 4 lange still */
   farmhausHolzFaktor: 2,

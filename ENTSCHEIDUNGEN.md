@@ -22,7 +22,7 @@ Die Auftraggeberin wollte den Rest ohne weitere Zwischenfreigaben. Stilprobe und
 Geändert, damit alle fünf Bedingungen aus Abschnitt 13 in der Simulation mit den echten Regeln gelten:
 
 - **Bauzeit** wächst je Stufe mit 1,6 statt 1,7 und endet bei 1,5 statt 4 Stunden.
-- **Holz** wächst langsamer (1,45, ab Stufe 12 dann 1,52), und das Farmhaus kostet doppelt statt dreifach Holz. Sonst stand der Bau um Stufe 4 lange still.
+- **Holz** wächst langsamer (1,45, ab Stufe 12 dann 1,52), und das Farmhaus kostet doppelt statt dreifach Holz. Sonst stand der Bau um Stufe 4 lange still. Aus demselben Grund gibt es auf den ersten sechs Stufen einen größeren Rabatt auf Holz als auf Münzen.
 - **Das Farmhaus kostet Stein erst ab Stufe 12.** Stein kommt aus den Bergen, und die öffnen erst mit Farmhaus 11.
 - **Ein kleiner Teil jedes Lagers bleibt für jede Ware frei**, die gerade entsteht. So verstopft keine Ware das ganze Lager.
 - **Waren verkaufen sich erst mit einem Marktstand von allein.** Vorher verkauft man von Hand, das ist auch Teil der Einführung.

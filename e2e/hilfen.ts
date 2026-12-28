@@ -34,7 +34,8 @@ export async function lege(page: Page, stand: Spielstand | null, einstellungen: 
 
 /** Mittags im Sommer bei gutem Wetter, damit Farben und Figuren in jedem Lauf gleich sind. */
 export async function bereit(page: Page) {
-  await page.waitForFunction(() => 'pixelacker' in window)
+  // Je nach Browser legt Phaser die Karte erst ein wenig später an
+  await page.waitForFunction(() => Boolean((window as unknown as Partial<Fenster>).pixelacker?.karte.game))
   await page.evaluate(() => {
     const p = (window as unknown as Fenster).pixelacker
     p.spiel.vorgabe = { stunde: 12, jahreszeit: 'sommer' }
@@ -57,10 +58,11 @@ export async function oeffne(page: Page, stand: Spielstand | null = leererStand(
 
 export const stand = (page: Page) => page.evaluate(() => JSON.stringify((window as unknown as Fenster).pixelacker.spiel.s)).then((t) => JSON.parse(t) as Spielstand)
 
-/** Wartet, bis sich die Karte nicht mehr bewegt. */
+/** Wartet, bis sich die Karte nicht mehr bewegt. Dazwischen müssen Bilder gezeichnet sein, sonst sähe auch ein langsamer Rechner ruhig aus. */
 export async function ruhig(page: Page) {
   let vorher = ''
   await expect.poll(async () => {
+    await page.evaluate(() => new Promise<void>((fertig) => { let n = 4; const bild = () => { if (n-- > 0) requestAnimationFrame(bild); else fertig() }; bild() }))
     const jetzt = JSON.stringify(await ansicht(page))
     const gleich = jetzt === vorher
     vorher = jetzt

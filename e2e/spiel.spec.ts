@@ -427,6 +427,10 @@ test('Sitzt ein Haustier im Weg, gehen Einführung und Ernte trotzdem', async ({
   const beet = s.gebaeude.find((g) => g.typ === 'getreide')!
   Object.assign(beet, { x: 9, y: 16, vorrat: { weizen: 12 } })
   await oeffne(page, s)
+  // Zeigt sich die Einführung, fährt die Karte erst noch zum Busch
+  await expect(page.locator('.lehrer')).toBeVisible()
+  await expect(page.locator('.zeiger img')).toBeVisible()
+  await ruhig(page)
   expect(await setzeTiere(page, 12.5, 18.5)).toBeGreaterThan(0)
   const busch = await feldAufBild(page, 12.5, 18.5)
   await page.mouse.click(busch.x, busch.y - 6)

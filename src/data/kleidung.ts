@@ -1,7 +1,7 @@
 export type Teil = 'oberteil' | 'hose' | 'schuhe'
 export type Muster = 'uni' | 'karo' | 'streifen' | 'ringel' | 'punkte' | 'blumen' | 'sterne' | 'pfoten'
 export type Kragen = 'rund' | 'v' | 'hemd' | 'rolli' | 'weit' | 'traeger'
-export type Extra = 'knoepfe' | 'latz' | 'schuerze' | 'weste' | 'jacke' | 'schnuerung' | 'kapuze' | 'guertel' | 'reflex' | 'taschen' | 'gold' | 'mantel' | 'schaerpe'
+export type Extra = 'knoepfe' | 'latz' | 'schuerze' | 'weste' | 'jacke' | 'schnuerung' | 'kapuze' | 'guertel' | 'reflex' | 'taschen' | 'gold' | 'mantel' | 'schaerpe' | 'besatz' | 'umschlag' | 'kappe'
 
 export type Quelle = 'start' | 'schneider' | 'gebiet' | 'erfolg'
 
@@ -67,7 +67,7 @@ export const KLEIDUNG: Record<string, Kleidungsstueck> = {
   o_punkte: o('Pünktchenbluse', 'schneider', 700, 2, { muster: 'punkte', kragen: 'hemd', extra: ['knoepfe'] }),
   o_dirndl: o('Trachtenkleid', 'schneider', 3500, 1, { kragen: 'weit', saum: 4, weite: 2, extra: ['schnuerung', 'schuerze'] }),
   o_trachten: o('Trachtenhemd', 'schneider', 2200, 3, { muster: 'karo', kragen: 'hemd', extra: ['weste'] }),
-  o_samtweste: o('Samtweste', 'schneider', 4000, 3, { kragen: 'hemd', extra: ['weste', 'knoepfe', 'guertel'] }),
+  o_samtweste: o('Samtweste', 'schneider', 4000, 3, { kragen: 'hemd', extra: ['weste', 'knoepfe', 'guertel', 'gold'] }),
   o_wickel: o('Wickelbluse', 'schneider', 1600, 2, { kragen: 'v', extra: ['guertel'] }),
   o_tunika: o('Tunika', 'schneider', 1800, 2, { saum: 3, weite: 2, extra: ['guertel'] }),
   o_norweger: o('Norwegerpullover', 'schneider', 2600, 3, { muster: 'sterne', kragen: 'rolli', weite: 2 }),
@@ -78,9 +78,9 @@ export const KLEIDUNG: Record<string, Kleidungsstueck> = {
   o_poncho: o('Poncho', 'schneider', 2800, 2, { muster: 'ringel', saum: 3, weite: 2 }),
 
   h_cord: h('Cordhose', 'schneider', 900, 4, { muster: 'streifen' }),
-  h_leder: h('Kniebund aus Leder', 'schneider', 2400, 2, { weite: 1, extra: ['schnuerung'] }),
-  h_reit: h('Reithose', 'schneider', 1500, 4, { weite: 0, extra: ['guertel'] }),
-  h_marlene: h('Marlenehose', 'schneider', 1300, 4, { weite: 2, extra: ['knoepfe'] }),
+  h_leder: h('Kniebund aus Leder', 'schneider', 2400, 2, { weite: 1, extra: ['schnuerung', 'umschlag'] }),
+  h_reit: h('Reithose', 'schneider', 1500, 4, { weite: 0, extra: ['guertel', 'besatz'] }),
+  h_marlene: h('Marlenehose', 'schneider', 1300, 4, { weite: 2, extra: ['umschlag'] }),
   h_cargo: h('Hose mit Taschen', 'schneider', 1100, 4, { extra: ['taschen'] }),
   h_karorock: h('Karorock', 'schneider', 1000, 1, { rock: true, muster: 'karo' }),
   h_blumenrock: h('Blumenrock', 'schneider', 1400, 3, { rock: true, muster: 'blumen', weite: 2 }),
@@ -89,23 +89,23 @@ export const KLEIDUNG: Record<string, Kleidungsstueck> = {
 
   s_schnuer: s('Schnürstiefel', 'schneider', 1400, 3, { extra: ['schnuerung'] }),
   s_reit: s('Reitstiefel', 'schneider', 2600, 4),
-  s_riemchen: s('Riemchenschuhe', 'schneider', 1000, 0, { offen: true, extra: ['schnuerung'] }),
+  s_riemchen: s('Riemchenschuhe', 'schneider', 1000, 1, { offen: true, extra: ['schnuerung'] }),
   s_fell: s('Fellstiefel', 'schneider', 2000, 2, { extra: ['guertel'] }),
-  s_ballerina: s('Ballerinas', 'schneider', 800, 0),
+  s_ballerina: s('Ballerinas', 'schneider', 800, 0, { extra: ['umschlag'] }),
   s_fest: s('Schnallenschuhe', 'schneider', 3200, 0, { extra: ['gold'] }),
 
   o_bade: o('Badeoberteil', 'gebiet', 1500, 0, { kragen: 'traeger', saum: 2, weite: 0, muster: 'ringel' }),
   h_bade: h('Badehose', 'gebiet', 1200, 1, { muster: 'streifen' }),
-  s_bade: s('Badeschlappen', 'gebiet', 500, 0, { offen: true }),
+  s_bade: s('Badeschlappen', 'gebiet', 500, 0, { offen: true, extra: ['kappe'] }),
   o_wald: o('Waldjacke', 'gebiet', 2400, 3, { kragen: 'hemd', extra: ['jacke', 'taschen'] }),
-  h_wald: h('Waldhose', 'gebiet', 1600, 4, { extra: ['taschen'] }),
-  s_wald: s('Waldstiefel', 'gebiet', 1500, 2, { extra: ['schnuerung'] }),
+  h_wald: h('Waldhose', 'gebiet', 1600, 4, { extra: ['taschen', 'besatz'] }),
+  s_wald: s('Waldstiefel', 'gebiet', 1500, 2, { extra: ['schnuerung', 'umschlag'] }),
   o_angler: o('Anglerweste', 'gebiet', 4000, 1, { extra: ['weste', 'taschen'] }),
-  h_angler: h('Wathose', 'gebiet', 3500, 4, { weite: 2, extra: ['guertel'] }),
-  s_angler: s('Watstiefel', 'gebiet', 2500, 4),
+  h_angler: h('Wathose', 'gebiet', 3500, 4, { weite: 2, extra: ['guertel', 'besatz'] }),
+  s_angler: s('Watstiefel', 'gebiet', 2500, 4, { extra: ['umschlag'] }),
   o_mine: o('Minenjacke', 'gebiet', 9000, 3, { extra: ['jacke', 'reflex'] }),
   h_mine: h('Minenhose', 'gebiet', 6000, 4, { extra: ['reflex'] }),
-  s_mine: s('Sicherheitsstiefel', 'gebiet', 4500, 2, { extra: ['guertel'] }),
+  s_mine: s('Sicherheitsstiefel', 'gebiet', 4500, 2, { extra: ['kappe'] }),
 
   o_zimmermann: o('Zimmermannsweste', 'erfolg', 0, 3, { kragen: 'hemd', extra: ['weste', 'knoepfe', 'taschen'] }),
   o_erntefest: o('Erntefestkleid', 'erfolg', 0, 2, { muster: 'blumen', saum: 4, weite: 2, kragen: 'weit', extra: ['schuerze'] }),

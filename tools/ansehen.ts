@@ -7,6 +7,11 @@ import { dekobild } from '../src/art/dekobild.ts'
 import { KNOPFBILD, knopfsymbol, WARENBILD, warensymbol, type Knopfbild } from '../src/art/symbole.ts'
 import { DEKO, DEKO_IDS } from '../src/data/deko.ts'
 import type { WareId } from '../src/data/waren.ts'
+import { figurbild } from '../src/art/figur/figurbild.ts'
+import { ANFANGSFIGUR, GESICHT, KOERPERTYPEN, REGLER } from '../src/data/figur.ts'
+import { KLEIDUNG, KLEIDUNG_IDS } from '../src/data/kleidung.ts'
+import { BART_IDS, FRISUR_IDS } from '../src/data/frisuren.ts'
+import type { Aussehen, Koerpertyp } from '../src/core/figur.ts'
 import { baustelle, gebaeudebild } from '../src/art/gebaeude.ts'
 import { Pixelbild } from '../src/art/pixelbild.ts'
 import { GEBAEUDE_IDS, type GebaeudeId } from '../src/data/gebaeude.ts'
@@ -31,7 +36,7 @@ export function bogen(bilder: Pixelbild[], breite: number): Pixelbild {
 }
 
 /** Schneidet oben Leeres ab. */
-export function schneide(b: Pixelbild, oben: number): Pixelbild { const z = new Pixelbild(b.breite, b.hoehe - oben); z.lege(b, 0, -oben); return z }
+export function schneide(b: Pixelbild, oben: number, hoehe = b.hoehe - oben): Pixelbild { const z = new Pixelbild(b.breite, hoehe); z.lege(b, 0, -oben); return z }
 
 const [was = '', datei = 'bild.png', faktor = '1'] = process.argv.slice(2)
 const bilder: Pixelbild[] = []
@@ -45,4 +50,24 @@ else if (was === 'beete') { for (const w of ['weizen', 'hafer', 'mais', 'roggen'
   for (let f = 0; f < 6; f++) bilder.push(katze(f), hund(f))
   bilder.push(kraehe())
 } else if (was === 'symbole') { for (const w of Object.keys(WARENBILD)) bilder.push(warensymbol(w as WareId)); for (const k of Object.keys(KNOPFBILD)) bilder.push(knopfsymbol(k as Knopfbild)) } else if (was === 'deko') { for (const d of DEKO_IDS) bilder.push(dekobild(d, DEKO[d].gruppe === 'weg' ? 10 : DEKO[d].gruppe === 'zaun' ? 6 : 0, 'sommer').bild) } else if (was === 'album') for (const id of ALBUM_IDS) { const g = ALBUM[id].gruppe; if (g !== 'fell') bilder.push(g === 'wild' ? wildtier(id) : g === 'fisch' ? fisch(id) : insekt(id)) }
+const mann: Aussehen = { ...ANFANGSFIGUR, grundlage: 'mann', typ: 'sportlich', frisur: 'mk1', haarfarbe: 4 }
+if (was === 'figur') {
+  for (let r = 0; r < 8; r++) bilder.push(figurbild(ANFANGSFIGUR, r, 'steht', 0))
+  for (let b = 0; b < 8; b++) bilder.push(figurbild(mann, 1, 'geht', b))
+  for (let b = 0; b < 4; b++) bilder.push(figurbild(mann, 0, 'winkt', b))
+  for (let b = 0; b < 8; b += 2) bilder.push(figurbild(ANFANGSFIGUR, 1, 'arbeitet', b))
+} else if (was === 'klein') {
+  for (const a of [ANFANGSFIGUR, mann]) { for (let r = 0; r < 8; r++) bilder.push(figurbild(a, r, 'steht', 0, true)); for (let b = 0; b < 8; b++) bilder.push(figurbild(a, 1, 'geht', b, true)) }
+} else if (was === 'baerte') { for (const id of BART_IDS) for (const r of [0, 1]) bilder.push(figurbild({ ...mann, bart: id, frisur: 'mk1' }, r, 'steht', 0, false, 'gesicht')) } else if (was === 'gesichter') {
+  for (const [k, liste] of Object.entries(GESICHT)) for (let i = 0; i < liste.length; i++) bilder.push(figurbild({ ...ANFANGSFIGUR, frisur: 'fk13', gesicht: { ...ANFANGSFIGUR.gesicht, sommersprossen: 0, [k]: i } }, 0, 'steht', 0, false, 'gesicht'))
+} else if (was === 'koerper') {
+  for (const g of ['frau', 'mann'] as const) for (const t of Object.keys(KOERPERTYPEN) as Koerpertyp[]) for (const r of [0, 1]) bilder.push(figurbild({ ...(g === 'mann' ? mann : ANFANGSFIGUR), typ: t, outfit: { ...ANFANGSFIGUR.outfit, oberteil: 'o_shirt', hose: 'h_eng' } }, r, 'steht', 0))
+  for (const g of ['frau', 'mann'] as const) for (const k of Object.keys(REGLER)) for (const v of [-3, 3]) bilder.push(figurbild({ ...(g === 'mann' ? mann : ANFANGSFIGUR), koerper: { ...ANFANGSFIGUR.koerper, [k]: v }, outfit: { ...ANFANGSFIGUR.outfit, oberteil: 'o_traeger', hose: 'h_eng' } }, 0, 'steht', 0))
+} else if (was === 'kleider') {
+  let n = 0
+  for (const id of KLEIDUNG_IDS) { const teil = KLEIDUNG[id]!.teil; n++; for (const r of [0, 1]) bilder.push(figurbild({ ...(n % 2 ? mann : ANFANGSFIGUR), outfit: { ...ANFANGSFIGUR.outfit, oberteil: teil === 'oberteil' ? id : 'o_shirt', oberteilFarbe: teil === 'oberteil' ? (n * 7) % 48 : 0, hose: teil === 'hose' ? id : 'h_eng', hoseFarbe: teil === 'hose' ? (n * 11) % 48 : 38, schuhe: teil === 'schuhe' ? id : 's_schuhe', schuhFarbe: teil === 'schuhe' ? (n * 5) % 48 : 4 } }, r, r ? 'geht' : 'steht', r)) }
+} else if (was.startsWith('haar:')) {
+  const [von = 0, bis = 50] = was.slice(5).split('-').map(Number)
+  for (const id of FRISUR_IDS.slice(von, bis)) for (const r of [0, 3]) bilder.push(schneide(figurbild({ ...(id[0] === 'm' ? mann : ANFANGSFIGUR), frisur: id }, r, 'steht', 0), 0, 150))
+}
 if (bilder.length > 0) writeFileSync(datei, alsPng(bogen(bilder, Number(faktor) > 1 ? 850 : 1700), Number(faktor)))

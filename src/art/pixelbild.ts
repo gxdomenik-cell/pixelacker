@@ -28,6 +28,16 @@ export class Pixelbild {
     this.daten[i + 3] = 255
   }
 
+  /** Setzt einen Punkt mit freiem Farbwert (0xRRGGBB). Nur für Figuren mit ihren eigenen Haut-, Haar- und Stofftönen. */
+  setzeWert(x: number, y: number, wert: number) {
+    if (x < 0 || y < 0 || x >= this.breite || y >= this.hoehe) return
+    const i = (y * this.breite + x) * 4
+    this.daten[i] = wert >> 16
+    this.daten[i + 1] = (wert >> 8) & 255
+    this.daten[i + 2] = wert & 255
+    this.daten[i + 3] = 255
+  }
+
   /** Kopiert ein anderes Bild hinein, durchsichtige Punkte bleiben frei. */
   lege(bild: Pixelbild, dx: number, dy: number) {
     for (let y = 0; y < bild.hoehe; y++) {

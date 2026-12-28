@@ -17,6 +17,8 @@ export class Pixelbild {
   }
 
   setze(x: number, y: number, farbe: Farbe) {
+    x = Math.round(x)
+    y = Math.round(y)
     if (x < 0 || y < 0 || x >= this.breite || y >= this.hoehe) return
     const [r, g, b] = RGB[farbe]
     const i = (y * this.breite + x) * 4
